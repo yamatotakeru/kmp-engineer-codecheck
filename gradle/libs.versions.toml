@@ -24,6 +24,11 @@ coil = "3.7.0"
 # Testing
 turbine = "1.2.1"
 
+# Code Quality
+ktlintGradle = "15.0.1"
+ktlintCli = "1.8.0"
+detekt = "1.23.8"
+
 [libraries]
 # Compose Multiplatform (explicit coordinates per CMP 1.10+ guideline)
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
@@ -81,3 +86,5 @@ composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMul
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
