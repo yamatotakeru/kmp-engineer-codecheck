@@ -2,6 +2,8 @@ package jp.co.yumemi.codecheck.core.network
 
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -12,7 +14,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 
 class NetworkErrorMapperTest {
     private val env =
@@ -104,11 +108,47 @@ class NetworkErrorMapperTest {
         }
 
     @Test
+    fun mapsHttp403WithRetryAfterSecondaryRateLimitAndNonNumericRetryAfter() =
+        runTest {
+            val secondaryError =
+                executeAndMapError(
+                    status = HttpStatusCode.Forbidden,
+                    headers =
+                        headersOf(
+                            HttpHeaders.ContentType to listOf(ContentType.Application.Json.toString()),
+                            HttpHeaders.RetryAfter to listOf("120"),
+                        ),
+                )
+            val secondaryRateLimit = assertIs<AppError.RateLimit>(secondaryError)
+            assertEquals(120L, secondaryRateLimit.retryAfterSeconds)
+
+            val dateHeaderError =
+                executeAndMapError(
+                    status = HttpStatusCode.TooManyRequests,
+                    headers =
+                        headersOf(
+                            HttpHeaders.ContentType to listOf(ContentType.Application.Json.toString()),
+                            HttpHeaders.RetryAfter to listOf("Wed, 21 Oct 2026 07:28:00 GMT"),
+                        ),
+                )
+            val dateRateLimit = assertIs<AppError.RateLimit>(dateHeaderError)
+            assertNull(dateRateLimit.retryAfterSeconds)
+        }
+
+    @Test
     fun mapsIoTimeoutAndUnknownExceptionsDirectly() {
         assertEquals(AppError.Network, NetworkErrorMapper.toAppError(IOException("offline")))
         assertEquals(
             AppError.Timeout,
             NetworkErrorMapper.toAppError(HttpRequestTimeoutException("https://api.github.com", 15_000L)),
+        )
+        assertEquals(
+            AppError.Timeout,
+            NetworkErrorMapper.toAppError(ConnectTimeoutException("connect timed out")),
+        )
+        assertEquals(
+            AppError.Timeout,
+            NetworkErrorMapper.toAppError(SocketTimeoutException("socket timed out")),
         )
         val unknown = assertIs<AppError.Unknown>(NetworkErrorMapper.toAppError(IllegalStateException("boom")))
         assertEquals("boom", unknown.message)
@@ -121,13 +161,14 @@ class NetworkErrorMapperTest {
     ): AppError {
         val engine = MockEngine { respond(content = body, status = status, headers = headers) }
         val client = GitHubHttpClientFactory.createWithEngine(engine = engine, environment = env)
-        return try {
-            KtorGitHubApiClient(client).searchRepositories(query = "kotlin")
-            error("Expected request to fail")
-        } catch (exception: Exception) {
-            NetworkErrorMapper.toAppError(exception)
-        } finally {
-            client.close()
-        }
+        val exception =
+            try {
+                assertFailsWith<Exception> {
+                    KtorGitHubApiClient(client).searchRepositories(query = "kotlin")
+                }
+            } finally {
+                client.close()
+            }
+        return NetworkErrorMapper.toAppError(exception)
     }
 }

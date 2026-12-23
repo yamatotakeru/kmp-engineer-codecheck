@@ -133,11 +133,7 @@ class KtorGitHubApiClientTest {
         runTest {
             val engine =
                 MockEngine {
-                    respond(
-                        content = "{}",
-                        status = HttpStatusCode.OK,
-                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-                    )
+                    error("Unexpected HTTP request should not occur on invalid arguments")
                 }
             val client = GitHubHttpClientFactory.createWithEngine(engine = engine, environment = testEnvironment)
             try {
@@ -171,6 +167,8 @@ class KtorGitHubApiClientTest {
               "items": [
                 {
                   "id": 3432266,
+                  "node_id": "MDEwOlJlcG9zaXRvcnkzNDMyMjY2",
+                  "private": false,
                   "name": "kotlin",
                   "full_name": "JetBrains/kotlin",
                   "owner": {

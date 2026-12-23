@@ -41,6 +41,7 @@ class GitHubRepositoryMapperTest {
         assertEquals(1420, domain.watchersCount)
         assertEquals(6000, domain.forksCount)
         assertEquals(180, domain.openIssuesCount)
+        assertEquals("https://github.com/JetBrains/kotlin", domain.htmlUrl)
     }
 
     @Test
