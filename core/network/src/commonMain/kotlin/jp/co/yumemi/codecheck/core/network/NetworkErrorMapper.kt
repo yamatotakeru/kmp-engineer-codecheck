@@ -27,29 +27,41 @@ object NetworkErrorMapper {
             is HttpRequestTimeoutException,
             is ConnectTimeoutException,
             is SocketTimeoutException,
-            -> AppError.Timeout
+            -> {
+                AppError.Timeout
+            }
 
-            is ClientRequestException -> mapClientError(exception)
+            is ClientRequestException -> {
+                mapClientError(exception)
+            }
 
-            is ServerResponseException ->
+            is ServerResponseException -> {
                 AppError.Http(
                     statusCode = exception.response.status.value,
                     message = exception.response.status.description,
                 )
+            }
 
-            is ResponseException ->
+            is ResponseException -> {
                 AppError.Http(
                     statusCode = exception.response.status.value,
                     message = exception.response.status.description,
                 )
+            }
 
             is SerializationException,
             is JsonConvertException,
-            -> AppError.Serialization(detail = exception.message)
+            -> {
+                AppError.Serialization(detail = exception.message)
+            }
 
-            is IOException -> AppError.Network
+            is IOException -> {
+                AppError.Network
+            }
 
-            else -> AppError.Unknown(message = exception.message)
+            else -> {
+                AppError.Unknown(message = exception.message)
+            }
         }
 
     private fun mapClientError(exception: ClientRequestException): AppError {
