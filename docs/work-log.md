@@ -9,11 +9,11 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-23 15:00 JST |
-| **現在フェーズ** | Phase 2: コア機能・DI・単体テスト（Issue #5 完了 → 次は Issue #6） |
-| **累計実績時間 / 上限** | **4.25h / 32.0h**（残り 27.75h） |
-| **完了済み作業** | Phase 0（PR #16）、Phase 1（#1〜#4 / PR #17〜#20）、Antigravity ローカル PR レビュースキル（PR #21）、Issue #5（GitHub API クライアント＆エラーハンドリング基盤） |
-| **次のアクション（最優先）** | `feature/#6-koin-di` ブランチを作成し、Issue #6（Koin DI 構成および Android / iOS / Web 初期化）を実装する |
+| **最終更新日時** | 2026-12-23 15:20 JST |
+| **現在フェーズ** | Phase 2: コア機能・DI・単体テスト（Issue #5〜#6 完了 → 次は Issue #7） |
+| **累計実績時間 / 上限** | **4.75h / 32.0h**（残り 27.25h） |
+| **完了済み作業** | Phase 0（PR #16）、Phase 1（#1〜#4 / PR #17〜#20）、PR Review Skill（PR #21）、Issue #5（PR #22）、Issue #6（Koin DI・3PF初期化） |
+| **次のアクション（最優先）** | `feature/#7-data-network-unit-tests` ブランチを作成し、Issue #7（Data / Network 層の Unit テスト：Ktor MockEngine）を実装する |
 | **手動対応待ち・環境注意点** | 1. AI PR レビュー（CI）を有効化する場合、GitHub Secrets に `GEMINI_API_KEY` を登録（ローカル Antigravity PR レビューは API キー不要で稼働中）<br>2. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
 
 ---
@@ -28,7 +28,7 @@
 | Phase 1 | #3 | Build Variant（Android Flavor / BuildKonfig）設定 | 1.0h | 0.5h | 完了 | [#3](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/3) | [#19](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/19) |
 | Phase 1 | #4 | GitHub Actions（Build/Lint/Test）・PRテンプレート・AIレビュー | 1.5h | 0.75h | 完了 | [#4](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/4) | [#20](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/20) |
 | Phase 2 | #5 | GitHub API クライアント＆エラーハンドリング基盤 | 2.0h | 0.75h | 完了 | [#5](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/5) | [#22](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/22) |
-| Phase 2 | #6 | DI（Koin）構成とマルチプラットフォーム初期化 | 1.5h | 0.0h | 未着手 | [#6](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/6) | - |
+| Phase 2 | #6 | DI（Koin）構成とマルチプラットフォーム初期化 | 1.5h | 0.5h | 完了 | [#6](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/6) | [#23](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/23) |
 | Phase 2 | #7 | Data / Network 層 Unit テスト（Ktor MockEngine） | 2.0h | 0.0h | 未着手 | [#7](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/7) | - |
 | Phase 3 | #8 | Material 3 Theme・ダークモード・多言語（日/英）基盤 | 2.0h | 0.0h | 未着手 | [#8](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/8) | - |
 | Phase 3 | #9 | リポジトリ検索画面・ViewModel・エラー/空状態UI | 2.5h | 0.0h | 未着手 | [#9](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/9) | - |
@@ -38,7 +38,7 @@
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.0h | 未着手 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | - |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.0h | 未着手 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | - |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **4.25h** | **進行中** | **#1〜#5完了 / #6〜#15残** | - |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **4.75h** | **進行中** | **#1〜#6完了 / #7〜#15残** | - |
 
 ---
 
@@ -127,6 +127,19 @@
 - **次回アクション**:
   - Issue #6（`feature/#6-koin-di`）：Koin DI モジュール構成と Android / iOS / Web の3プラットフォーム初期化を実装する。
 
+### Session 07（2026-12-23 / 実績: 0.5h）
+- **対象 Issue**: [#6](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/6)
+- **実施内容**:
+  - 各モジュール別 Koin DI 定義（`networkModule`, `dataModule`, `searchFeatureModule`, `detailFeatureModule`）を作成。`HttpClient` には `onClose { it?.close() }` を付与してリソース解放を保証。
+  - `:composeApp` に冪等な `initKoin(additionalModules, appDeclaration)` と `appModules()` を実装。
+  - 3プラットフォーム初期化を接続：Android (`CodeCheckApplication`), iOS (`iOSApp.swift` + `MainViewController.kt`), Web (`Main.kt`)。
+  - `:composeApp` の `commonTest` に `AppDiTest` を追加し、DI 解決・二重起動耐性・テスト用 Fake モジュール差し替えを自動検証。
+- **検証結果**:
+  - `./gradlew ktlintCheck detekt testAndroidHostTest :androidApp:assembleProdDebug :composeApp:wasmJsBrowserDistribution :composeApp:compileKotlinIosSimulatorArm64` — **PASS**
+  - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #23 レビュー実施。
+- **次回アクション**:
+  - Issue #7（`feature/#7-data-network-unit-tests`）：Ktor `MockEngine` を用いた Data / Network 層の包括的 Unit テストを実装する。
+
 ---
 
 ## 4. AI 活用・工夫ログ（`README.md` 加点評価用メモ）
@@ -143,6 +156,8 @@
    - `gh` CLI を利用し、優先度/カテゴリ別ラベル・マイルストーン・Acceptance Criteria 付き Issue（全15件）を一括生成。
 5. **Maven メタデータ直接照会による最新安定版検証**:
    - ハルシネーションを防ぐため、Maven Central / Google Maven / Gradle 公式エンドポイントから直接最新安定版を取得し、AGP 9.5.3 / CMP 1.13.0 / API 37.2 の最新仕様に一発適合させた。
+6. **再利用可能な Antigravity ローカル PR レビュースキル（`.agents/skills/pr-review/SKILL.md`）と実バグ検出実績**:
+   - 実装担当とは別コンテキストの read-only Reviewer サブエージェントを毎回起動し、重要度ゲート（Critical/Major 修正必須）と `gh pr comment` 記録を自動化。実際に PR #22 で「`wasmJs` の Ktor `Js` エンジンが通信断時に `Exception` ではなく `kotlin.Error("Fail to fetch")` を投げるクラッシュ」および「`HttpClient(engine)` の `manageEngine = false` リーク」を事前検出しマージ前に解消した。
 
 ---
 
