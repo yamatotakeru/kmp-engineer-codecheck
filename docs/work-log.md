@@ -9,12 +9,12 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-23 14:00 JST |
-| **現在フェーズ** | Phase 1: 基盤・品質・CI/CD（Issue #1 完了 → 次は Issue #2） |
-| **累計実績時間 / 上限** | **1.75h / 32.0h**（残り 30.25h） |
-| **完了済み作業** | Phase 0（計画・ADR・Issue #1〜#15作成・PR #16マージ）、Issue #1（マルチモジュールKMP/CMP基盤構築・Android/Web/iOSビルド検証） |
-| **次のアクション（最優先）** | `feature/#2-lint-format` ブランチを作成し、Issue #2（ktlint + detekt の全モジュール導入）を実施する |
-| **手動対応待ち・環境注意点** | 1. ローカル macOS で iOS Framework リンク / シミュレータ起動を行う前に以下2コマンドを実行する必要あり：<br>&nbsp;&nbsp;`sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`<br>&nbsp;&nbsp;`sudo xcodebuild -license accept`<br>2. Issue #4 着手時に AI PR レビュー用の GitHub Secret（例: `GEMINI_API_KEY`）登録が必要<br>3. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
+| **最終更新日時** | 2026-12-23 14:25 JST |
+| **現在フェーズ** | Phase 1: 基盤・品質・CI/CD（Issue #1〜#2 完了 → 次は Issue #3） |
+| **累計実績時間 / 上限** | **2.25h / 32.0h**（残り 29.75h） |
+| **完了済み作業** | Phase 0（計画・ADR・Issue #1〜#15作成・PR #16マージ）、Issue #1（マルチモジュールKMP/CMP基盤構築・PR #17マージ）、Issue #2（ktlint + detekt 導入・Xcode 27.3 iOS Framework リンク検証） |
+| **次のアクション（最優先）** | `feature/#3-build-variant` ブランチを作成し、Issue #3（Android Flavors `dev`/`prod` + BuildKonfig）を実装する |
+| **手動対応待ち・環境注意点** | 1. Issue #4 着手時に AI PR レビュー用の GitHub Secret（例: `GEMINI_API_KEY`）登録が必要<br>2. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
 
 ---
 
@@ -24,7 +24,7 @@
 |---|---:|---|---:|---:|---|---|---|
 | Phase 0 | - | 要件整理・計画策定・ADR・AI引き継ぎ資料・Issue一括作成 | (バッファ内) | 0.75h | 完了 | #1〜#15 | [#16](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/16) |
 | Phase 1 | #1 | マルチモジュール基盤・`.gitignore`・ブランチ運用 | 2.0h | 1.0h | 完了 | [#1](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/1) | [#17](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/17) |
-| Phase 1 | #2 | Linter / Formatter（ktlint + detekt）導入 | 1.0h | 0.0h | 未着手 | [#2](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/2) | - |
+| Phase 1 | #2 | Linter / Formatter（ktlint + detekt）導入 | 1.0h | 0.5h | 完了 | [#2](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/2) | [#18](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/18) |
 | Phase 1 | #3 | Build Variant（Android Flavor / BuildKonfig）設定 | 1.0h | 0.0h | 未着手 | [#3](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/3) | - |
 | Phase 1 | #4 | GitHub Actions（Build/Lint/Test）・PRテンプレート・AIレビュー | 1.5h | 0.0h | 未着手 | [#4](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/4) | - |
 | Phase 2 | #5 | GitHub API クライアント＆エラーハンドリング基盤 | 2.0h | 0.0h | 未着手 | [#5](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/5) | - |
@@ -38,7 +38,7 @@
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.0h | 未着手 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | - |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.0h | 未着手 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | - |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **1.75h** | **進行中** | **#1完了 / #2〜#15残** | - |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **2.25h** | **進行中** | **#1〜#2完了 / #3〜#15残** | - |
 
 ---
 
@@ -72,6 +72,19 @@
   - ※ ローカルでの iOS Framework 最終リンク（`linkDebugFrameworkIosSimulatorArm64`）は Xcode ライセンス未同意（`xcrun exit 69`）および `xcode-select` 未切替のため未完了。ユーザー環境で `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer` と `sudo xcodebuild -license accept` 実行後にリンク可能（GitHub Actions macOS Runner でも自動検証予定）。
 - **次回セッションへの引き継ぎ**:
   - Issue #2（`feature/#2-lint-format`）：`ktlint-gradle` (`15.0.1`) および `detekt` (`1.23.8`) を全モジュールへ導入し、`./gradlew ktlintCheck detekt` を通過させる。
+
+### Session 03（2026-12-23 / 実績: 0.5h）
+- **対象 Issue**: [#2](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/2)
+- **実施内容**:
+  - `ktlint-gradle` (`15.0.1` / `ktlint-cli 1.8.0`) および `detekt` (`1.23.8`) をルート `build.gradle.kts` から全リーフモジュールへ共通適用。
+  - Compose Multiplatform 向けルールを含む `.editorconfig` および `config/detekt/detekt.yml` を整備（KMP 全ソースセット `commonMain`/`androidMain`/`iosMain`/`wasmJsMain`/`commonTest` を解析対象に設定）。
+  - `./gradlew ktlintFormat` で既存 Kotlin / KTS ファイルを統一フォーマット。
+- **検証結果**:
+  - `./gradlew ktlintCheck` — **PASS**（全8モジュール エラー0）
+  - `./gradlew detekt` — **PASS**（全8モジュール エラー0）
+  - `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` — **PASS**（Xcode 27.3 環境で iOS Simulator Arm64 Framework リンクまで完全成功！）
+- **次回アクション**:
+  - Issue #3（`feature/#3-build-variant`）：Android Flavors（`dev`/`prod`）および `BuildKonfig`（`0.25.0`）設定を導入する。
 
 ---
 
