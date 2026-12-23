@@ -27,9 +27,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
@@ -51,9 +53,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -69,11 +84,13 @@ import jp.co.yumemi.codecheck.core.designsystem.resources.action_clear
 import jp.co.yumemi.codecheck.core.designsystem.resources.action_retry
 import jp.co.yumemi.codecheck.core.designsystem.resources.action_search
 import jp.co.yumemi.codecheck.core.designsystem.resources.detail_language_unknown
+import jp.co.yumemi.codecheck.core.designsystem.resources.detail_stars_label
 import jp.co.yumemi.codecheck.core.designsystem.resources.error_title
 import jp.co.yumemi.codecheck.core.designsystem.resources.search_empty_description
 import jp.co.yumemi.codecheck.core.designsystem.resources.search_empty_title
 import jp.co.yumemi.codecheck.core.designsystem.resources.search_initial_description
 import jp.co.yumemi.codecheck.core.designsystem.resources.search_initial_title
+import jp.co.yumemi.codecheck.core.designsystem.resources.search_loading
 import jp.co.yumemi.codecheck.core.designsystem.resources.search_placeholder
 import jp.co.yumemi.codecheck.core.designsystem.resources.search_results_count
 import jp.co.yumemi.codecheck.core.designsystem.theme.languageAccentColor
@@ -126,17 +143,20 @@ fun SearchScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    fun submitSearch() {
-        keyboardController?.hide()
-        focusManager.clearFocus()
-        onSearch()
-    }
+    val submitSearch =
+        remember(keyboardController, focusManager, onSearch) {
+            {
+                keyboardController?.hide()
+                focusManager.clearFocus()
+                onSearch()
+            }
+        }
 
     Column(modifier = modifier.fillMaxSize()) {
         SearchInputBar(
             query = uiState.query,
             onQueryChange = onQueryChange,
-            onSearch = ::submitSearch,
+            onSearch = submitSearch,
             onClear = onClearQuery,
             modifier =
                 Modifier
@@ -153,14 +173,12 @@ fun SearchScreen(
         ) { content ->
             when (content) {
                 SearchContent.Initial -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
+                    ScrollablePlaceholderContainer {
                         StatusPlaceholder(
                             icon = Icons.Rounded.Explore,
                             title = stringResource(Res.string.search_initial_title),
                             description = stringResource(Res.string.search_initial_description),
+                            modifier = Modifier.testTag("search_initial_state"),
                         )
                     }
                 }
@@ -170,24 +188,19 @@ fun SearchScreen(
                 }
 
                 SearchContent.Empty -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
+                    ScrollablePlaceholderContainer {
                         StatusPlaceholder(
                             icon = Icons.Rounded.SearchOff,
                             title = stringResource(Res.string.search_empty_title),
                             description = stringResource(Res.string.search_empty_description),
                             iconTint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.testTag("search_empty_state"),
                         )
                     }
                 }
 
                 is SearchContent.Error -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
+                    ScrollablePlaceholderContainer {
                         StatusPlaceholder(
                             icon = Icons.Rounded.ErrorOutline,
                             title = stringResource(Res.string.error_title),
@@ -215,6 +228,19 @@ fun SearchScreen(
 }
 
 @Composable
+private fun ScrollablePlaceholderContainer(content: @Composable () -> Unit) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+@Composable
 private fun SearchInputBar(
     query: String,
     onQueryChange: (String) -> Unit,
@@ -225,7 +251,23 @@ private fun SearchInputBar(
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = modifier.testTag("search_input"),
+        modifier =
+            modifier
+                .onKeyEvent { event ->
+                    val isPlainEnter =
+                        event.type == KeyEventType.KeyDown &&
+                            (event.key == Key.Enter || event.key == Key.NumPadEnter) &&
+                            !event.isShiftPressed &&
+                            !event.isCtrlPressed &&
+                            !event.isAltPressed &&
+                            !event.isMetaPressed
+                    if (isPlainEnter) {
+                        onSearch()
+                        true
+                    } else {
+                        false
+                    }
+                }.testTag("search_input"),
         placeholder = {
             Text(
                 text = stringResource(Res.string.search_placeholder),
@@ -272,7 +314,11 @@ private fun SearchInputBar(
             }
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+        keyboardActions =
+            KeyboardActions(
+                onSearch = { onSearch() },
+                onDone = { onSearch() },
+            ),
     )
 }
 
@@ -328,10 +374,12 @@ private fun RepositoryListCard(
 
     val containerColor =
         if (isSelected) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
         }
+
+    val starsLabel = stringResource(Res.string.detail_stars_label)
 
     ElevatedCard(
         onClick = onClick,
@@ -348,86 +396,84 @@ private fun RepositoryListCard(
                 }.semantics { selected = isSelected }
                 .testTag("repo_item_${repository.id.value}"),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .let { base ->
-                        if (isSelected) {
-                            base.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.04f))
-                        } else {
-                            base
-                        }
-                    },
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
+            Text(
+                text = repository.ownerName,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = repository.name,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            repository.description?.let { description ->
                 Text(
-                    text = repository.ownerName,
-                    style = MaterialTheme.typography.labelMedium,
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = repository.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                repository.description?.let { description ->
+            }
+            Spacer(modifier = Modifier.height(2.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f, fill = false),
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(10.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    languageAccentColor(
+                                        language = repository.language,
+                                        fallback = MaterialTheme.colorScheme.outline,
+                                    ),
+                                ),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = description,
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = repository.language ?: stringResource(Res.string.detail_language_unknown),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Spacer(modifier = Modifier.height(2.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier =
+                        Modifier.semantics(mergeDescendants = true) {
+                            contentDescription = "$starsLabel ${repository.stargazersCount}"
+                        },
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(10.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        languageAccentColor(
-                                            language = repository.language,
-                                            fallback = MaterialTheme.colorScheme.outline,
-                                        ),
-                                    ),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = repository.language ?: stringResource(Res.string.detail_language_unknown),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Rounded.Star,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.tertiary,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = repository.stargazersCount.toString(),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Rounded.Star,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = repository.stargazersCount.toString(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
             }
         }
@@ -437,8 +483,15 @@ private fun RepositoryListCard(
 @Composable
 private fun SearchLoadingSkeleton(modifier: Modifier = Modifier) {
     val shimmerProgress = rememberShimmerProgress()
+    val loadingDescription = stringResource(Res.string.search_loading)
+
     LazyColumn(
-        modifier = modifier.testTag("search_loading_skeleton"),
+        modifier =
+            modifier
+                .clearAndSetSemantics {
+                    contentDescription = loadingDescription
+                    liveRegion = LiveRegionMode.Polite
+                }.testTag("search_loading_skeleton"),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         userScrollEnabled = false,

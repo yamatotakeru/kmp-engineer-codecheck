@@ -9,13 +9,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
  * GitHub リポジトリ検索画面の状態管理を担う ViewModel。
  *
- * 新規検索時に進行中のリクエストを自動キャンセルすることで、
- * 古いレスポンスが新しい検索結果を上書きする競合状態を防ぐ。
+ * 新規検索時に進行中のリクエストを自動キャンセルし、さらに単調増加するリクエスト世代 ID で
+ * 検証することで、キャンセルに伴う遅延結果やエラーが最新状態を上書きする競合を防ぐ。
  */
 class SearchViewModel(
     private val repository: GitHubRepoRepository,
@@ -24,6 +25,7 @@ class SearchViewModel(
     val uiState: StateFlow<SearchUiState> = mutableUiState.asStateFlow()
 
     private var searchJob: Job? = null
+    private var latestRequestId: Long = 0L
 
     /**
      * 入力テキスト変更時に呼び出す。
@@ -36,6 +38,7 @@ class SearchViewModel(
      * 入力テキストと検索状態を初期状態へリセットする。
      */
     fun onClearQuery() {
+        latestRequestId++
         searchJob?.cancel()
         searchJob = null
         mutableUiState.value = SearchUiState()
@@ -48,6 +51,7 @@ class SearchViewModel(
     fun onSearch() {
         val trimmed = mutableUiState.value.query.trim()
         if (trimmed.isEmpty()) {
+            latestRequestId++
             searchJob?.cancel()
             searchJob = null
             mutableUiState.update {
@@ -62,7 +66,7 @@ class SearchViewModel(
     }
 
     /**
-     * 直近の検索キーワード（未確定時は現在の入力値）で再検索する。
+     * 直近の検索キーワード（未確定時は現在の入力値）で再検索し、入力欄表示とも同期する。
      */
     fun onRetry() {
         val targetQuery =
@@ -70,11 +74,13 @@ class SearchViewModel(
                 .ifBlank { mutableUiState.value.query }
                 .trim()
         if (targetQuery.isNotEmpty()) {
+            mutableUiState.update { it.copy(query = targetQuery) }
             executeSearch(targetQuery)
         }
     }
 
     private fun executeSearch(query: String) {
+        val requestId = ++latestRequestId
         searchJob?.cancel()
         mutableUiState.update {
             it.copy(
@@ -85,7 +91,10 @@ class SearchViewModel(
 
         searchJob =
             viewModelScope.launch {
-                when (val result = repository.searchRepositories(query)) {
+                val result = repository.searchRepositories(query)
+                if (!isActive || requestId != latestRequestId) return@launch
+
+                when (result) {
                     is AppResult.Success -> {
                         val nextContent =
                             if (result.data.items.isEmpty()) {
