@@ -38,7 +38,7 @@
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.0h | 未着手 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | - |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.0h | 未着手 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | - |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **7.25h** | **進行中** | **#1〜#10完了 / #11〜#15残** | - |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **8.0h** | **進行中** | **#1〜#11完了 / #12〜#15残** | - |
 
 ---
 
@@ -194,8 +194,10 @@
 - **実施内容**:
   - `:composeApp` の `App.kt` に Coil 3 `setSingletonImageLoaderFactory`（`KtorNetworkFetcherFactory` + Crossfade）、`rememberSaveable` による `ThemeMode` 永続化、`CodeCheckTheme`・`ThemeToggleButton` 接続、および `840.dp`（Material 3 Expanded）ブレークポイントによる Adaptive 1ペイン／2ペイン List-Detail レイアウト（`AdaptiveCodeCheckScaffold`）を実装。
   - `SearchViewModel` / `DetailViewModel` をルートスコープで共有することで、画面回転・タブレット横縦切替・Web ブラウザリサイズ時に検索状態および選択中リポジトリをロスなく維持する構成とした。
-  - `PlatformBackHandler`（`expect/actual`）を追加し、Android のシステムバック／ジェスチャーバックでコンパクト詳細画面から検索一覧へ復帰可能にしたほか、`MainActivity.kt` で `ThemeMode` 変更に応じて `enableEdgeToEdge` のステータスバー／ナビゲーションバーアイコンコントラストを動的同期。
+  - `PlatformBackHandler`（`expect/actual`）を追加し、Android のシステムバック／ジェスチャーバックおよび Web の `Escape` キーでコンパクト詳細画面から検索一覧へ復帰可能にしたほか、`MainActivity.kt` と `iosApp/ContentView.swift` で `ThemeMode` 変更に応じてステータスバー・セーフエリアを動的同期。
   - `dev` フレーバー実行時にトップバーへ `DEV` バッジを表示するよう対応。
+- **意思決定・技術メモ**:
+  - 2画面構成の Adaptive List-Detail において、画面回転・Web リサイズ時の検索結果・スクロール位置・選択状態ロスをゼロにしつつ `wasmJs` 配布バンドルサイズを最適化するため、未使用となった `navigation-compose` 依存を `:composeApp` から除去し、`BoxWithConstraints` + `AnimatedContent` + `PlatformBackHandler` の軽量構成を採用した。
 - **検証結果**:
   - `./gradlew ktlintCheck detekt testAndroidHostTest :androidApp:assembleProdDebug :androidApp:assembleDevDebug -Pbuildkonfig.flavor=dev :composeApp:wasmJsBrowserDistribution :composeApp:linkDebugFrameworkIosSimulatorArm64` — **PASS**（全3プラットフォームのエンドツーエンドビルド確認完了）
   - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #28 レビュー実施。

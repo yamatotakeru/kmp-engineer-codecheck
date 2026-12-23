@@ -13,11 +13,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,16 +34,19 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.ImageLoader
@@ -55,6 +61,7 @@ import jp.co.yumemi.codecheck.core.designsystem.resources.detail_title
 import jp.co.yumemi.codecheck.core.designsystem.theme.CodeCheckTheme
 import jp.co.yumemi.codecheck.core.designsystem.theme.ThemeMode
 import jp.co.yumemi.codecheck.core.network.ApiEnvironment
+import jp.co.yumemi.codecheck.core.network.GitHubHttpClientFactory
 import jp.co.yumemi.codecheck.feature.detail.DetailRoute
 import jp.co.yumemi.codecheck.feature.detail.DetailViewModel
 import jp.co.yumemi.codecheck.feature.search.SearchRoute
@@ -71,10 +78,10 @@ private const val COMPACT_EXIT_SLIDE_DIVISOR = 6
 /**
  * 全プラットフォーム（Android / iOS / Web）共通のルート Composable。
  *
- * - Coil 3 の共通 `ImageLoader`（Ktor3 Fetcher + Crossfade）を初期化する。
+ * - Coil 3 の共通 `ImageLoader`（明示プラットフォームエンジン＋タイムアウト付き画像専用 Ktor Client）を初期化する。
  * - `ThemeMode`（システム / ライト / ダーク）を `rememberSaveable` で保持し、画面回転時も維持する。
  * - 画面幅 `840.dp`（Material 3 Expanded ブレークポイント）を境界に、
- *   1ペイン遷移と2ペイン Adaptive List-Detail レイアウトをシームレスに切り替える。
+ *   1ペイン遷移と2ペイン Adaptive List-Detail レイアウトをスクロール位置・検索状態を保ったまま切り替える。
  */
 @Composable
 fun App(
@@ -86,7 +93,11 @@ fun App(
             ImageLoader
                 .Builder(context)
                 .components {
-                    add(KtorNetworkFetcherFactory())
+                    add(
+                        KtorNetworkFetcherFactory(
+                            httpClient = { GitHubHttpClientFactory.createImageClient() },
+                        ),
+                    )
                 }.crossfade(true)
                 .build()
         }
@@ -105,8 +116,10 @@ fun App(
             ThemeMode.LIGHT -> false
             ThemeMode.DARK -> true
         }
-    LaunchedEffect(useDarkTheme) {
-        onDarkThemeChanged(useDarkTheme)
+    val currentOnDarkThemeChanged by rememberUpdatedState(onDarkThemeChanged)
+    DisposableEffect(useDarkTheme) {
+        currentOnDarkThemeChanged(useDarkTheme)
+        onDispose {}
     }
 
     val isDevEnvironment = remember { ApiEnvironment.fromBuildConfig().environment == "dev" }
@@ -116,12 +129,17 @@ fun App(
         val detailViewModel: DetailViewModel = koinViewModel()
         val detailUiState by detailViewModel.uiState.collectAsStateWithLifecycle()
 
+        val searchListState = rememberLazyListState()
         var isDetailOpenInCompact by rememberSaveable { mutableStateOf(false) }
 
-        val onBackFromDetail: () -> Unit = {
-            isDetailOpenInCompact = false
-            detailViewModel.clearSelection()
-        }
+        val onToggleTheme =
+            remember(themeMode) {
+                { themeModeName = themeMode.next().name }
+            }
+        val onBackFromDetail =
+            remember {
+                { isDetailOpenInCompact = false }
+            }
 
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val isExpanded = maxWidth >= TWO_PANE_MIN_WIDTH
@@ -134,11 +152,12 @@ fun App(
                 selectedRepositoryName = detailUiState.repository?.name,
                 themeMode = themeMode,
                 isDevEnvironment = isDevEnvironment,
-                onToggleTheme = { themeModeName = themeMode.next().name },
+                onToggleTheme = onToggleTheme,
                 onBackFromDetail = onBackFromDetail,
                 searchPane = {
                     SearchRoute(
                         selectedRepositoryId = if (isExpanded) detailUiState.repository?.id else null,
+                        listState = searchListState,
                         onRepositoryClick = { repository ->
                             detailViewModel.selectRepository(repository)
                             isDetailOpenInCompact = true
@@ -181,9 +200,12 @@ fun AdaptiveCodeCheckScaffold(
         onBack = onBackFromDetail,
     )
 
+    val layoutDirection = LocalLayoutDirection.current
+    val slideDirectionSign = if (layoutDirection == LayoutDirection.Rtl) -1 else 1
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        contentWindowInsets = WindowInsets.safeDrawing,
+        contentWindowInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime),
         topBar = {
             TopAppBar(
                 navigationIcon = {
@@ -233,7 +255,6 @@ fun AdaptiveCodeCheckScaffold(
                 colors =
                     TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                     ),
             )
         },
@@ -278,11 +299,23 @@ fun AdaptiveCodeCheckScaffold(
                     targetState = showDetailInCompact,
                     transitionSpec = {
                         if (targetState) {
-                            (slideInHorizontally { it / COMPACT_ENTER_SLIDE_DIVISOR } + fadeIn()) togetherWith
-                                (slideOutHorizontally { -it / COMPACT_EXIT_SLIDE_DIVISOR } + fadeOut())
+                            (
+                                slideInHorizontally { slideDirectionSign * (it / COMPACT_ENTER_SLIDE_DIVISOR) } +
+                                    fadeIn()
+                            ) togetherWith
+                                (
+                                    slideOutHorizontally { -slideDirectionSign * (it / COMPACT_EXIT_SLIDE_DIVISOR) } +
+                                        fadeOut()
+                                )
                         } else {
-                            (slideInHorizontally { -it / COMPACT_ENTER_SLIDE_DIVISOR } + fadeIn()) togetherWith
-                                (slideOutHorizontally { it / COMPACT_EXIT_SLIDE_DIVISOR } + fadeOut())
+                            (
+                                slideInHorizontally { -slideDirectionSign * (it / COMPACT_ENTER_SLIDE_DIVISOR) } +
+                                    fadeIn()
+                            ) togetherWith
+                                (
+                                    slideOutHorizontally { slideDirectionSign * (it / COMPACT_EXIT_SLIDE_DIVISOR) } +
+                                        fadeOut()
+                                )
                         }
                     },
                     modifier = Modifier.fillMaxSize().testTag("adaptive_single_pane"),

@@ -16,11 +16,14 @@ fun startKoinIos() {
 
 /**
  * iOS（SwiftUI）から呼び出される Compose Multiplatform エントリポイント。
+ *
+ * [onDarkThemeChanged] を通じて現在のテーマ状態を SwiftUI 側へ通知し、
+ * ステータスバーの文字色（`.preferredColorScheme`）を動的に同期する。
  */
 @Suppress("FunctionName")
-fun MainViewController(): UIViewController {
+fun MainViewController(onDarkThemeChanged: (Boolean) -> Unit): UIViewController {
     initKoin()
     return ComposeUIViewController {
-        App()
+        App(onDarkThemeChanged = onDarkThemeChanged)
     }
 }

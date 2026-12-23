@@ -26,7 +26,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -110,6 +112,7 @@ fun SearchRoute(
     onRepositoryClick: (GitHubRepository) -> Unit,
     modifier: Modifier = Modifier,
     selectedRepositoryId: RepositoryId? = null,
+    listState: LazyListState = rememberLazyListState(),
     viewModel: SearchViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -121,6 +124,7 @@ fun SearchRoute(
         onClearQuery = viewModel::onClearQuery,
         onRetry = viewModel::onRetry,
         onRepositoryClick = onRepositoryClick,
+        listState = listState,
         modifier = modifier,
     )
 }
@@ -139,6 +143,7 @@ fun SearchScreen(
     onRetry: () -> Unit,
     onRepositoryClick: (GitHubRepository) -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -219,6 +224,7 @@ fun SearchScreen(
                         items = content.items,
                         selectedRepositoryId = selectedRepositoryId,
                         onRepositoryClick = onRepositoryClick,
+                        listState = listState,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -328,9 +334,11 @@ private fun SearchResultsList(
     items: List<GitHubRepository>,
     selectedRepositoryId: RepositoryId?,
     onRepositoryClick: (GitHubRepository) -> Unit,
+    listState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
+        state = listState,
         modifier = modifier.testTag("search_results_list"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
