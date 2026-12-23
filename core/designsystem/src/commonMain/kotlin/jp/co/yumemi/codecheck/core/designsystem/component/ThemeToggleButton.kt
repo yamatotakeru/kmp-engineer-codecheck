@@ -14,10 +14,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import jp.co.yumemi.codecheck.core.designsystem.resources.Res
 import jp.co.yumemi.codecheck.core.designsystem.resources.theme_mode_dark
 import jp.co.yumemi.codecheck.core.designsystem.resources.theme_mode_light
 import jp.co.yumemi.codecheck.core.designsystem.resources.theme_mode_system
+import jp.co.yumemi.codecheck.core.designsystem.resources.theme_mode_toggle_cd
 import jp.co.yumemi.codecheck.core.designsystem.theme.ThemeMode
 import org.jetbrains.compose.resources.stringResource
 
@@ -30,7 +34,8 @@ fun ThemeToggleButton(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val contentDescription =
+    val toggleActionDescription = stringResource(Res.string.theme_mode_toggle_cd)
+    val currentModeLabel =
         when (themeMode) {
             ThemeMode.SYSTEM -> stringResource(Res.string.theme_mode_system)
             ThemeMode.LIGHT -> stringResource(Res.string.theme_mode_light)
@@ -39,7 +44,11 @@ fun ThemeToggleButton(
 
     IconButton(
         onClick = onToggle,
-        modifier = modifier,
+        modifier =
+            modifier.semantics {
+                contentDescription = toggleActionDescription
+                stateDescription = currentModeLabel
+            },
     ) {
         AnimatedContent(
             targetState = themeMode,
@@ -57,7 +66,7 @@ fun ThemeToggleButton(
                 }
             Icon(
                 imageVector = icon,
-                contentDescription = contentDescription,
+                contentDescription = null,
             )
         }
     }

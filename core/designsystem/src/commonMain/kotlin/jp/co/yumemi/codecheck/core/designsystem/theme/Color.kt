@@ -95,6 +95,10 @@ internal val LightColorScheme =
         surfaceContainerLow = SurfaceContainerLowLight,
         surfaceContainer = SurfaceContainerLight,
         surfaceContainerHigh = SurfaceContainerHighLight,
+        surfaceContainerHighest = Color(0xFFE0E2E9),
+        inverseSurface = Color(0xFF2E3136),
+        inverseOnSurface = Color(0xFFF0F0F7),
+        inversePrimary = IndigoPrimaryDark,
     )
 
 internal val DarkColorScheme =
@@ -127,6 +131,10 @@ internal val DarkColorScheme =
         surfaceContainerLow = SurfaceContainerLowDark,
         surfaceContainer = SurfaceContainerDark,
         surfaceContainerHigh = SurfaceContainerHighDark,
+        surfaceContainerHighest = Color(0xFF30353E),
+        inverseSurface = Color(0xFFE2E2E9),
+        inverseOnSurface = Color(0xFF2E3136),
+        inversePrimary = IndigoPrimaryLight,
     )
 
 private val LanguageKotlin = Color(0xFFA97BFF)
@@ -142,7 +150,9 @@ private val LanguageCpp = Color(0xFFF34B7D)
 private val LanguageRuby = Color(0xFF701516)
 
 /**
- * 主要プログラミング言語に応じたアクセントカラーを返す。
+ * 主要プログラミング言語に応じた装飾用インジケータードットの色を返す。
+ *
+ * テキスト前景色ではなく装飾ドット専用（コントラスト要件は隣接する言語名テキスト側で満たす）。
  * 未登録言語の場合はテーマのプライマリカラーへフォールバックする。
  */
 fun languageAccentColor(
