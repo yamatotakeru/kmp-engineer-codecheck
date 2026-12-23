@@ -1,14 +1,14 @@
 package jp.co.yumemi.codecheck.core.network
 
+import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ResponseException
-import io.ktor.client.plugins.ServerResponseException
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.serialization.JsonConvertException
+import io.ktor.serialization.ContentConvertException
 import jp.co.yumemi.codecheck.core.model.AppError
 import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
@@ -35,13 +35,6 @@ object NetworkErrorMapper {
                 mapClientError(exception)
             }
 
-            is ServerResponseException -> {
-                AppError.Http(
-                    statusCode = exception.response.status.value,
-                    message = exception.response.status.description,
-                )
-            }
-
             is ResponseException -> {
                 AppError.Http(
                     statusCode = exception.response.status.value,
@@ -50,7 +43,8 @@ object NetworkErrorMapper {
             }
 
             is SerializationException,
-            is JsonConvertException,
+            is ContentConvertException,
+            is NoTransformationFoundException,
             -> {
                 AppError.Serialization(detail = exception.message)
             }

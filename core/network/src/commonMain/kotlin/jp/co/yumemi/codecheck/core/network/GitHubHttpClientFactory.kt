@@ -1,7 +1,9 @@
 package jp.co.yumemi.codecheck.core.network
 
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.plugins.DefaultRequest
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -17,7 +19,8 @@ import kotlinx.serialization.json.Json
 /**
  * GitHub REST API 通信用に設定済みの Ktor [HttpClient] を生成するファクトリ。
  *
- * テスト時は [engine] に Ktor `MockEngine` を注入することでネットワーク通信なしに検証可能。
+ * 本番利用時は [HttpClientEngineFactory] 経由で生成してエンジンライフサイクルを [HttpClient] へ委譲し、
+ * テスト時は [HttpClientEngine]（Ktor `MockEngine`）を直接注入するオーバーロードを使用する。
  */
 object GitHubHttpClientFactory {
     private const val REQUEST_TIMEOUT_MS = 15_000L
@@ -38,40 +41,58 @@ object GitHubHttpClientFactory {
         }
 
     /**
-     * [environment] と [engine] に基づいて設定済み [HttpClient] を生成する。
+     * プラットフォーム標準の [HttpClientEngineFactory] を用いて設定済み [HttpClient] を生成する。
+     * `manageEngine = true` となるため、`HttpClient.close()` でエンジンも安全に解放される。
      */
     fun create(
         environment: ApiEnvironment = ApiEnvironment.fromBuildConfig(),
-        engine: HttpClientEngine = createPlatformHttpClientEngine(),
+        engineFactory: HttpClientEngineFactory<*> = createPlatformHttpClientEngineFactory(),
+    ): HttpClient =
+        HttpClient(engineFactory) {
+            configureGitHubClient(environment)
+        }
+
+    /**
+     * テスト向けに任意の [HttpClientEngine]（例: Ktor `MockEngine`）を注入して [HttpClient] を生成する。
+     */
+    fun createWithEngine(
+        engine: HttpClientEngine,
+        environment: ApiEnvironment = ApiEnvironment.fromBuildConfig(),
     ): HttpClient =
         HttpClient(engine) {
-            expectSuccess = true
+            configureGitHubClient(environment)
+        }
 
-            install(ContentNegotiation) {
-                json(defaultJson)
-            }
+    private fun HttpClientConfig<*>.configureGitHubClient(environment: ApiEnvironment) {
+        expectSuccess = true
 
-            install(HttpTimeout) {
-                requestTimeoutMillis = REQUEST_TIMEOUT_MS
-                connectTimeoutMillis = CONNECT_TIMEOUT_MS
-                socketTimeoutMillis = SOCKET_TIMEOUT_MS
-            }
+        install(ContentNegotiation) {
+            json(defaultJson)
+        }
 
-            install(DefaultRequest) {
-                url(environment.baseUrl)
-                header(HttpHeaders.Accept, GITHUB_ACCEPT_HEADER)
-                header(GITHUB_API_VERSION_HEADER, GITHUB_API_VERSION)
+        install(HttpTimeout) {
+            requestTimeoutMillis = REQUEST_TIMEOUT_MS
+            connectTimeoutMillis = CONNECT_TIMEOUT_MS
+            socketTimeoutMillis = SOCKET_TIMEOUT_MS
+        }
+
+        install(DefaultRequest) {
+            url(environment.baseUrl)
+            header(HttpHeaders.Accept, GITHUB_ACCEPT_HEADER)
+            header(GITHUB_API_VERSION_HEADER, GITHUB_API_VERSION)
+            if (supportsEmbeddedApiToken) {
                 environment.apiToken?.let { token ->
                     header(HttpHeaders.Authorization, "Bearer $token")
                 }
             }
+        }
 
-            if (environment.enableHttpLogging) {
-                install(Logging) {
-                    logger = Logger.SIMPLE
-                    level = LogLevel.HEADERS
-                    sanitizeHeader { header -> header.equals(HttpHeaders.Authorization, ignoreCase = true) }
-                }
+        if (environment.enableHttpLogging) {
+            install(Logging) {
+                logger = Logger.SIMPLE
+                level = LogLevel.HEADERS
+                sanitizeHeader { header -> header.equals(HttpHeaders.Authorization, ignoreCase = true) }
             }
         }
+    }
 }

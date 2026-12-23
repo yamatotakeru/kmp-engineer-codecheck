@@ -17,7 +17,7 @@ interface GitHubApiClient {
      *
      * @param query 検索キーワード
      * @param page ページ番号（1 始まり）
-     * @param perPage 1 ページあたりの取得件数（最大 100）
+     * @param perPage 1 ページあたりの取得件数（1〜100）
      */
     suspend fun searchRepositories(
         query: String,
@@ -38,6 +38,7 @@ interface GitHubApiClient {
     companion object {
         const val DEFAULT_PAGE = 1
         const val DEFAULT_PER_PAGE = 30
+        const val MAX_PER_PAGE = 100
     }
 }
 
@@ -51,25 +52,37 @@ class KtorGitHubApiClient(
         query: String,
         page: Int,
         perPage: Int,
-    ): GitHubSearchResponseDto =
-        httpClient
-            .get {
-                url {
-                    appendPathSegments("search", "repositories")
-                }
-                parameter("q", query)
-                parameter("page", page)
-                parameter("per_page", perPage)
-            }.body()
+    ): GitHubSearchResponseDto {
+        require(page >= 1) { "page must be >= 1, but was $page" }
+        require(perPage in 1..GitHubApiClient.MAX_PER_PAGE) {
+            "perPage must be in 1..${GitHubApiClient.MAX_PER_PAGE}, but was $perPage"
+        }
+        return runWithPlatformErrorMapping {
+            httpClient
+                .get {
+                    url {
+                        appendPathSegments("search", "repositories")
+                    }
+                    parameter("q", query)
+                    parameter("page", page)
+                    parameter("per_page", perPage)
+                }.body()
+        }
+    }
 
     override suspend fun getRepositoryDetail(
         owner: String,
         repo: String,
-    ): GitHubRepositoryDto =
-        httpClient
-            .get {
-                url {
-                    appendPathSegments("repos", owner, repo)
-                }
-            }.body()
+    ): GitHubRepositoryDto {
+        require(owner.isNotBlank()) { "owner must not be blank" }
+        require(repo.isNotBlank()) { "repo must not be blank" }
+        return runWithPlatformErrorMapping {
+            httpClient
+                .get {
+                    url {
+                        appendPathSegments("repos", owner, repo)
+                    }
+                }.body()
+        }
+    }
 }

@@ -22,6 +22,7 @@ data class GitHubSearchResponseDto(
  * `GET /search/repositories` では [subscribersCount] が含まれず、[watchersCount] には
  * GitHub API 仕様上 [stargazersCount] と同じ値が返却される。
  * 一方、`GET /repos/{owner}/{repo}` では実際の Watcher 数が [subscribersCount] として返却される。
+ * また GitHub OpenAPI スキーマに従い、[owner] は削除済みアカウント等に備えて Nullable として扱う。
  */
 @Serializable
 data class GitHubRepositoryDto(
@@ -32,7 +33,7 @@ data class GitHubRepositoryDto(
     @SerialName("full_name")
     val fullName: String,
     @SerialName("owner")
-    val owner: GitHubOwnerDto,
+    val owner: GitHubOwnerDto? = null,
     @SerialName("description")
     val description: String? = null,
     @SerialName("language")
