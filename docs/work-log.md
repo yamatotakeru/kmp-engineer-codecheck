@@ -9,12 +9,12 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-23 16:50 JST |
-| **現在フェーズ** | Phase 3: UI/UX・検索＆詳細画面（Issue #8〜#10 完了 → 次は Issue #11） |
-| **累計実績時間 / 上限** | **7.25h / 32.0h**（残り 24.75h） |
-| **完了済み作業** | Phase 0〜2 完了（PR #16〜#24）、Issue #8（PR #25）、Issue #9（PR #26）、Issue #10（リポジトリ詳細画面・DetailViewModel・Coil3 オーナーアイコン・7項目表示） |
-| **次のアクション（最優先）** | `feature/#11-adaptive-list-detail` ブランチを作成し、Issue #11（画面回転・Adaptive 1/2ペイン List-Detail 統合・トップバー＆テーマ切替接続・マイクロインタラクション）を実装する |
-| **手動対応待ち・環境注意点** | 1. AI PR レビュー（CI）を有効化する場合、GitHub Secrets に `GEMINI_API_KEY` を登録（ローカル Antigravity PR レビューは API キー不要で全 PR 稼働中）<br>2. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
+| **最終更新日時** | 2026-12-23 17:10 JST |
+| **現在フェーズ** | Phase 3 完了（Issue #8〜#11 完了） → 次は Phase 4: テスト・デプロイ・品質仕上げ（Issue #12〜#14） |
+| **累計実績時間 / 上限** | **8.0h / 32.0h**（残り 24.0h） |
+| **完了済み作業** | Phase 0〜3 完了（PR #16〜#28）：マルチモジュール・Lint/CI・API/DI/テスト基盤・Material3 テーマ＆多言語・検索画面・詳細画面・Adaptive 1/2ペイン List-Detail 統合＆3PF ビルド確認 |
+| **次のアクション（最優先）** | ユーザーによる 3PF（Web / Android / iOS）実機・ブラウザ動作確認後、`feature/#12-viewmodel-and-ui-tests` ブランチで Issue #12（ViewModel Unit テスト＆Compose Multiplatform UI テスト）へ着手する |
+| **手動対応待ち・環境注意点** | 1. AI PR レビュー（CI）を有効化する場合、GitHub Secrets に `GEMINI_API_KEY` を登録（ローカル Antigravity PR レビューは API キー不要で全 PR 稼働中）<br>2. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages（Source: GitHub Actions）を有効化する必要あり |
 
 ---
 
@@ -33,12 +33,12 @@
 | Phase 3 | #8 | Material 3 Theme・ダークモード・多言語（日/英）基盤 | 2.0h | 0.5h | 完了 | [#8](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/8) | [#25](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/25) |
 | Phase 3 | #9 | リポジトリ検索画面・ViewModel・エラー/空状態UI | 2.5h | 0.75h | 完了 | [#9](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/9) | [#26](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/26) |
 | Phase 3 | #10 | リポジトリ詳細画面（オーナーアイコン・言語・各数値） | 2.0h | 0.75h | 完了 | [#10](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/10) | [#27](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/27) |
-| Phase 3 | #11 | 画面回転・Adaptive 2ペイン・マイクロインタラクション | 2.5h | 0.0h | 未着手 | [#11](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/11) | - |
+| Phase 3 | #11 | 画面回転・Adaptive 2ペイン・マイクロインタラクション | 2.5h | 0.75h | 完了 | [#11](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/11) | [#28](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/28) |
 | Phase 4 | #12 | ViewModel Unit テスト＆ Compose UI テスト | 2.5h | 0.0h | 未着手 | [#12](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/12) | - |
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.0h | 未着手 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | - |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.0h | 未着手 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | - |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **7.25h** | **進行中** | **#1〜#10完了 / #11〜#15残** | - |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **8.0h** | **進行中** | **#1〜#11完了 / #12〜#15残** | - |
 
 ---
 
@@ -188,6 +188,21 @@
   - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #27 レビュー実施。
 - **次回アクション**:
   - Issue #11（`feature/#11-adaptive-list-detail`）：`:composeApp` へ `CodeCheckTheme`・`ThemeToggleButton`・`WindowSizeClass` による Adaptive 1/2ペイン List-Detail レイアウトと画面遷移アニメーションを統合する。
+
+### Session 12（2026-12-23 / 実績: 0.75h）
+- **対象 Issue**: [#11](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/11)
+- **実施内容**:
+  - `:composeApp` の `App.kt` に Coil 3 `setSingletonImageLoaderFactory`（`KtorNetworkFetcherFactory` + Crossfade）、`rememberSaveable` による `ThemeMode` 永続化、`CodeCheckTheme`・`ThemeToggleButton` 接続、および `840.dp`（Material 3 Expanded）ブレークポイントによる Adaptive 1ペイン／2ペイン List-Detail レイアウト（`AdaptiveCodeCheckScaffold`）を実装。
+  - `SearchViewModel` / `DetailViewModel` をルートスコープで共有することで、画面回転・タブレット横縦切替・Web ブラウザリサイズ時に検索状態および選択中リポジトリをロスなく維持する構成とした。
+  - `PlatformBackHandler`（`expect/actual`）を追加し、Android のシステムバック／ジェスチャーバックおよび Web の `Escape` キーでコンパクト詳細画面から検索一覧へ復帰可能にしたほか、`MainActivity.kt` と `iosApp/ContentView.swift` で `ThemeMode` 変更に応じてステータスバー・セーフエリアを動的同期。
+  - `dev` フレーバー実行時にトップバーへ `DEV` バッジを表示するよう対応。
+- **意思決定・技術メモ**:
+  - 2画面構成の Adaptive List-Detail において、画面回転・Web リサイズ時の検索結果・スクロール位置・選択状態ロスをゼロにしつつ `wasmJs` 配布バンドルサイズを最適化するため、未使用となった `navigation-compose` 依存を `:composeApp` から除去し、`BoxWithConstraints` + `AnimatedContent` + `PlatformBackHandler` の軽量構成を採用した。
+- **検証結果**:
+  - `./gradlew ktlintCheck detekt testAndroidHostTest :androidApp:assembleProdDebug :androidApp:assembleDevDebug -Pbuildkonfig.flavor=dev :composeApp:wasmJsBrowserDistribution :composeApp:linkDebugFrameworkIosSimulatorArm64` — **PASS**（全3プラットフォームのエンドツーエンドビルド確認完了）
+  - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #28 レビュー実施。
+- **次回アクション**:
+  - ユーザーによる Android / iOS / Web 実機・ブラウザ動作確認後、Phase 4（Issue #12：ViewModel Unit テスト＆Compose Multiplatform UI テスト）へ着手する。
 
 ---
 

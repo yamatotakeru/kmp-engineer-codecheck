@@ -63,6 +63,24 @@ object GitHubHttpClientFactory {
             configureGitHubClient(environment)
         }
 
+    /**
+     * 画像取得（Coil 3 等）専用の軽量 [HttpClient] を生成する。
+     *
+     * GitHub API 用ヘッダや `Authorization` トークンを付与しないことで外部画像ホストへの
+     * トークン漏洩および Web（`wasmJs`）での不要な CORS プリフライトを防ぎつつ、
+     * R8 有効時でも安全に動作するよう明示的にプラットフォームエンジンとタイムアウトを構成する。
+     */
+    fun createImageClient(
+        engineFactory: HttpClientEngineFactory<*> = createPlatformHttpClientEngineFactory(),
+    ): HttpClient =
+        HttpClient(engineFactory) {
+            install(HttpTimeout) {
+                requestTimeoutMillis = REQUEST_TIMEOUT_MS
+                connectTimeoutMillis = CONNECT_TIMEOUT_MS
+                socketTimeoutMillis = SOCKET_TIMEOUT_MS
+            }
+        }
+
     private fun HttpClientConfig<*>.configureGitHubClient(environment: ApiEnvironment) {
         expectSuccess = true
 
