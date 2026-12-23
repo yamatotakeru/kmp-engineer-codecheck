@@ -11,11 +11,22 @@ kotlin {
     android {
         namespace = "jp.co.yumemi.codecheck.core.network"
         compileSdk {
-            version = release(libs.versions.androidCompileSdk.get().toInt()) {
-                minorApiLevel = libs.versions.androidCompileSdkMinor.get().toInt()
-            }
+            version =
+                release(
+                    libs.versions.androidCompileSdk
+                        .get()
+                        .toInt(),
+                ) {
+                    minorApiLevel =
+                        libs.versions.androidCompileSdkMinor
+                            .get()
+                            .toInt()
+                }
         }
-        minSdk = libs.versions.androidMinSdk.get().toInt()
+        minSdk =
+            libs.versions.androidMinSdk
+                .get()
+                .toInt()
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }

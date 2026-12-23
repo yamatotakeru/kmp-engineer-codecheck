@@ -6,15 +6,29 @@ plugins {
 android {
     namespace = "jp.co.yumemi.codecheck"
     compileSdk {
-        version = release(libs.versions.androidCompileSdk.get().toInt()) {
-            minorApiLevel = libs.versions.androidCompileSdkMinor.get().toInt()
-        }
+        version =
+            release(
+                libs.versions.androidCompileSdk
+                    .get()
+                    .toInt(),
+            ) {
+                minorApiLevel =
+                    libs.versions.androidCompileSdkMinor
+                        .get()
+                        .toInt()
+            }
     }
 
     defaultConfig {
         applicationId = "jp.co.yumemi.codecheck"
-        minSdk = libs.versions.androidMinSdk.get().toInt()
-        targetSdk = libs.versions.androidTargetSdk.get().toInt()
+        minSdk =
+            libs.versions.androidMinSdk
+                .get()
+                .toInt()
+        targetSdk =
+            libs.versions.androidTargetSdk
+                .get()
+                .toInt()
         versionCode = 1
         versionName = "1.0.0"
     }
