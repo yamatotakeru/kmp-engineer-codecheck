@@ -9,12 +9,12 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-23 14:35 JST |
-| **現在フェーズ** | Phase 1: 基盤・品質・CI/CD（Issue #1〜#3 完了 → 次は Issue #4） |
-| **累計実績時間 / 上限** | **2.75h / 32.0h**（残り 29.25h） |
-| **完了済み作業** | Phase 0（計画・ADR・Issue #1〜#15作成・PR #16マージ）、Issue #1（PR #17）、Issue #2（PR #18）、Issue #3（Android Flavors `dev`/`prod` + BuildKonfig 導入） |
-| **次のアクション（最優先）** | `feature/#4-ci-cd-ai-review` ブランチを作成し、Issue #4（GitHub Actions Build/Lint/Test + PRテンプレート + AI PRレビュー）を構築する |
-| **手動対応待ち・環境注意点** | 1. Issue #4 の AI PR レビュー稼働のため、GitHub リポジトリ Secrets に `GEMINI_API_KEY` を登録すると自動コメントが有効化される（未登録時は安全にスキップする設計）<br>2. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
+| **最終更新日時** | 2026-12-23 14:45 JST |
+| **現在フェーズ** | Phase 1 完了（Issue #1〜#4 完了）→ 次は Phase 2（Issue #5） |
+| **累計実績時間 / 上限** | **3.5h / 32.0h**（残り 28.5h） |
+| **完了済み作業** | Phase 0（計画・ADR・Issue #1〜#15・PR #16）、Phase 1 全件（#1 PR #17 / #2 PR #18 / #3 PR #19 / #4 PR #20） |
+| **次のアクション（最優先）** | Phase 2 開始：`feature/#5-github-api-client` ブランチを作成し、Issue #5（GitHub API クライアント＆エラーハンドリング基盤）を実装する |
+| **手動対応待ち・環境注意点** | 1. AI PR レビュー（`.github/workflows/ai-pr-review.yml`）を有効化する場合、GitHub リポジトリ Settings > Secrets and variables > Actions に `GEMINI_API_KEY` を登録（未登録時は安全にスキップ）<br>2. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
 
 ---
 
@@ -26,7 +26,7 @@
 | Phase 1 | #1 | マルチモジュール基盤・`.gitignore`・ブランチ運用 | 2.0h | 1.0h | 完了 | [#1](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/1) | [#17](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/17) |
 | Phase 1 | #2 | Linter / Formatter（ktlint + detekt）導入 | 1.0h | 0.5h | 完了 | [#2](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/2) | [#18](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/18) |
 | Phase 1 | #3 | Build Variant（Android Flavor / BuildKonfig）設定 | 1.0h | 0.5h | 完了 | [#3](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/3) | [#19](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/19) |
-| Phase 1 | #4 | GitHub Actions（Build/Lint/Test）・PRテンプレート・AIレビュー | 1.5h | 0.0h | 未着手 | [#4](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/4) | - |
+| Phase 1 | #4 | GitHub Actions（Build/Lint/Test）・PRテンプレート・AIレビュー | 1.5h | 0.75h | 完了 | [#4](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/4) | [#20](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/20) |
 | Phase 2 | #5 | GitHub API クライアント＆エラーハンドリング基盤 | 2.0h | 0.0h | 未着手 | [#5](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/5) | - |
 | Phase 2 | #6 | DI（Koin）構成とマルチプラットフォーム初期化 | 1.5h | 0.0h | 未着手 | [#6](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/6) | - |
 | Phase 2 | #7 | Data / Network 層 Unit テスト（Ktor MockEngine） | 2.0h | 0.0h | 未着手 | [#7](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/7) | - |
@@ -38,7 +38,7 @@
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.0h | 未着手 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | - |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.0h | 未着手 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | - |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **2.75h** | **進行中** | **#1〜#3完了 / #4〜#15残** | - |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **3.5h** | **進行中** | **#1〜#4完了（Phase 1完）** | - |
 
 ---
 
@@ -99,6 +99,20 @@
   - `./gradlew :androidApp:assembleProdDebug :composeApp:wasmJsBrowserDistribution` — **PASS**（`androidApp-prod-debug.apk` および Web 配布物生成確認）
 - **次回アクション**:
   - Issue #4（`feature/#4-ci-cd-ai-review`）：GitHub Actions（Build / Lint / Test）、PR テンプレート、および AI PR レビューワークフローを導入する。
+
+### Session 05（2026-12-23 / 実績: 0.75h）
+- **対象 Issue**: [#4](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/4)
+- **実施内容**:
+  - `.github/workflows/ci.yml` を構築：PR / `main` push 時に `lint`（`ktlintCheck` + `detekt`）、`build-and-test`（`testAndroidHostTest` + Android `devDebug`/`prodDebug` + Web `wasmJsBrowserDistribution`）、`build-ios`（macOS Runner 上で `linkDebugFrameworkIosSimulatorArm64` + iOS Simulator Unit Test）の3ジョブを並列実行。
+  - `.github/workflows/ai-pr-review.yml` を構築：Gemini API (`gemini-2.5-flash`) で PR 差分を自動レビュー・コメント投稿（`GEMINI_API_KEY` 未設定時は安全にスキップし Job Summary へ手順出力）。
+  - `.github/pull_request_template.md` を追加。
+  - AGP 9 準拠の KMP Host Unit Test（`withHostTest {}`）を全テスト対象モジュールへ有効化し、スモークテスト `RepositoryIdTest` を追加。
+- **検証結果**:
+  - `./gradlew ktlintCheck detekt` — **PASS**
+  - `./gradlew testAndroidHostTest` — **PASS**
+  - `./gradlew :core:model:iosSimulatorArm64Test` — **PASS**（Xcode 27.3 / iOS Simulator 27.3 で通過）
+- **次回アクション（Phase 2 開始）**:
+  - Issue #5（`feature/#5-github-api-client`）：GitHub Search API / Repo Detail API クライアント、`AppError` エラーハンドリング、Domain Model & Mapper を実装する。
 
 ---
 

@@ -79,6 +79,10 @@ style:
     excludeCommentStatements: true
   MagicNumber:
     active: true
+    excludes:
+      - '**/test/**'
+      - '**/commonTest/**'
+      - '**/androidHostTest/**'
     ignoreNumbers:
       - '-1'
       - '0'

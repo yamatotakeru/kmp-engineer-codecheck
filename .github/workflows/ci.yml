@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint & Format (ktlint + detekt)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run ktlintCheck and detekt
+        run: ./gradlew ktlintCheck detekt --stacktrace
+
+  build-and-test:
+    name: Build & Unit Test (Android + Web WasmJs)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run KMP Host Unit Tests
+        run: ./gradlew testAndroidHostTest --stacktrace
+
+      - name: Build Android (devDebug & prodDebug)
+        run: |
+          ./gradlew :androidApp:assembleDevDebug -Pbuildkonfig.flavor=dev --stacktrace
+          ./gradlew :androidApp:assembleProdDebug --stacktrace
+
+      - name: Build Web (wasmJsBrowserDistribution)
+        run: ./gradlew :composeApp:wasmJsBrowserDistribution --stacktrace
+
+  build-ios:
+    name: Build & Test iOS (Simulator Arm64)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Link iOS Simulator Arm64 Framework
+        run: ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64 --stacktrace
+
+      - name: Run iOS Simulator Arm64 Unit Tests
+        run: ./gradlew :core:model:iosSimulatorArm64Test :core:network:iosSimulatorArm64Test :core:data:iosSimulatorArm64Test --stacktrace
