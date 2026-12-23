@@ -9,12 +9,12 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-23 13:20 JST |
-| **現在フェーズ** | Phase 1: 基盤・品質・CI/CD（Issue #1 着手中） |
-| **累計実績時間 / 上限** | **0.75h / 32.0h**（残り 31.25h） |
-| **完了済み作業** | 要件確認、ローカル環境調査、WBS/見積/スケジュール策定、技術選定 ADR 作成、引き継ぎ資料作成、GitHub ラベル(10)・マイルストーン(5)・全15 Issue 作成 |
-| **次のアクション（最優先）** | Issue #1（`feature/#1-project-setup`）のマルチモジュール KMP + CMP 基盤（Android / iOS / Web `wasmJs`）構築・ビルド検証・PR 作成 |
-| **手動対応待ち・環境注意点** | 1. iOS ビルド前にユーザー環境で `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer` の実行が必要<br>2. Issue #4 着手時に AI PR レビュー用の GitHub Secret（例: `GEMINI_API_KEY`）登録が必要<br>3. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
+| **最終更新日時** | 2026-12-23 14:00 JST |
+| **現在フェーズ** | Phase 1: 基盤・品質・CI/CD（Issue #1 完了 → 次は Issue #2） |
+| **累計実績時間 / 上限** | **1.75h / 32.0h**（残り 30.25h） |
+| **完了済み作業** | Phase 0（計画・ADR・Issue #1〜#15作成・PR #16マージ）、Issue #1（マルチモジュールKMP/CMP基盤構築・Android/Web/iOSビルド検証） |
+| **次のアクション（最優先）** | `feature/#2-lint-format` ブランチを作成し、Issue #2（ktlint + detekt の全モジュール導入）を実施する |
+| **手動対応待ち・環境注意点** | 1. ローカル macOS で iOS Framework リンク / シミュレータ起動を行う前に以下2コマンドを実行する必要あり：<br>&nbsp;&nbsp;`sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`<br>&nbsp;&nbsp;`sudo xcodebuild -license accept`<br>2. Issue #4 着手時に AI PR レビュー用の GitHub Secret（例: `GEMINI_API_KEY`）登録が必要<br>3. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
 
 ---
 
@@ -22,8 +22,8 @@
 
 | Phase | Issue # | 作業概要 | 見積 | 実績 | 状態 | GitHub Issue | PR |
 |---|---:|---|---:|---:|---|---|---|
-| Phase 0 | - | 要件整理・計画策定・ADR・AI引き継ぎ資料・Issue一括作成 | (バッファ内) | 0.75h | 完了 | #1〜#15 | 作成予定 |
-| Phase 1 | #1 | マルチモジュール基盤・`.gitignore`・ブランチ運用 | 2.0h | 0.0h | 着手中 | [#1](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/1) | - |
+| Phase 0 | - | 要件整理・計画策定・ADR・AI引き継ぎ資料・Issue一括作成 | (バッファ内) | 0.75h | 完了 | #1〜#15 | [#16](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/16) |
+| Phase 1 | #1 | マルチモジュール基盤・`.gitignore`・ブランチ運用 | 2.0h | 1.0h | 完了 | [#1](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/1) | [#17](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/17) |
 | Phase 1 | #2 | Linter / Formatter（ktlint + detekt）導入 | 1.0h | 0.0h | 未着手 | [#2](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/2) | - |
 | Phase 1 | #3 | Build Variant（Android Flavor / BuildKonfig）設定 | 1.0h | 0.0h | 未着手 | [#3](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/3) | - |
 | Phase 1 | #4 | GitHub Actions（Build/Lint/Test）・PRテンプレート・AIレビュー | 1.5h | 0.0h | 未着手 | [#4](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/4) | - |
@@ -38,34 +38,40 @@
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.0h | 未着手 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | - |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.0h | 未着手 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | - |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **0.75h** | **進行中** | **#1〜#15 発行済** | - |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **1.75h** | **進行中** | **#1完了 / #2〜#15残** | - |
 
 ---
 
 ## 3. セッション記録（時系列）
 
 ### Session 01（2026-12-23 / 実績: 0.75h）
+- **対象 Issue**: Phase 0（計画・基盤設計）
 - **実施内容**:
   - `README.md` の要件および全30項目の評価ポイントを確認。
-  - ローカル開発環境を調査：
-    - Git remote: `https://github.com/yamatotakeru/kmp-engineer-codecheck.git`（現在 `main` ブランチ）
-    - `gh` CLI: インストール済み・認証済み（`yamatotakeru`、`repo`/`workflow` スコープ確認）
-    - JDK: OpenJDK 21（JBR 21.0.11）
-    - Xcode: `/Applications/Xcode.app` は存在するが `xcode-select` が CommandLineTools を向いていることを確認
-  - 3プラットフォーム（Android / iOS / Web `wasmJs`）× 上限32時間 × 優先度「低」まで網羅する WBS（全15 Issue）・見積もり（実作業 28.0h + バッファ 4.0h）・4日間/8セッションスケジュールを策定（`docs/project-plan.md`）。
-  - 全9領域の技術選定および競合比較（採用理由・除外理由）を ADR として文書化（`docs/adr/0001-tech-stack-selection.md`）。
-  - 別環境での AI 作業引き継ぎを可能にする `AGENTS.md` および本 `docs/work-log.md` を作成。
-  - `gh` CLI を用いてカスタムラベル 10 件、Phase 1〜5 マイルストーン 5 件、および全15件の GitHub Issue（[#1](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/1)〜[#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15)）を一括自動作成。
-- **意思決定**:
-  - KMP + Compose Multiplatform（Android / iOS / Web `wasmJs`）構成で進行することに合意。
-  - 初期 Issue 構成（全15件）は計画どおりとし、不要・追加が出た場合は都度調整する方針。
-- **作成・更新ファイル**:
-  - `AGENTS.md`
-  - `docs/project-plan.md`
-  - `docs/adr/0001-tech-stack-selection.md`
-  - `docs/work-log.md`
-- **次回アクション**:
-  - ドキュメント一式を PR 経由で `main` に反映し、続けて `feature/#1-project-setup` ブランチで Issue #1 に着手する。
+  - ローカル開発環境調査（Git remote, `gh` CLI 認証, JDK 21, Xcode 設定確認）。
+  - WBS（全15 Issue）・見積（実作業 28.0h + バッファ 4.0h）・スケジュール策定（`docs/project-plan.md`）、ADR 作成（`docs/adr/0001-tech-stack-selection.md`）、引き継ぎ資料整備（`AGENTS.md`, `docs/work-log.md`）。
+  - `gh` CLI にてカスタムラベル 10 件、マイルストーン 5 件、Issue #1〜#15 を一括作成し、PR [#16](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/16) をマージ。
+
+### Session 02（2026-12-23 / 実績: 1.0h）
+- **対象 Issue**: [#1](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/1)
+- **確定した最新安定版バージョン**（Maven Central / Google Maven 直接検証済み）:
+  - Gradle `9.9.4` / AGP `9.5.3` / Kotlin `2.5.0` / Compose Multiplatform `1.13.0`
+  - Android SDK `compileSdk = 37 (minorApiLevel = 2)`, `targetSdk = 37`, `minSdk = 24`
+  - Ktor `3.6.3` / Koin `4.2.2` / Coil 3 `3.7.0` / Coroutines `1.11.0` / Serialization `1.13.0`
+  - Lifecycle `2.11.0` / Navigation `2.10.0` / Activity Compose `1.13.1` / Turbine `1.2.1`
+- **実施内容**:
+  - `feature/#1-project-setup` ブランチにて、Gradle 9.9.4 Wrapper、包括的 `.gitignore`、`gradle/libs.versions.toml`、および AGP 9.x 準拠の8モジュール構成（`:androidApp`, `:composeApp`, `:core:model`, `:core:network`, `:core:data`, `:core:designsystem`, `:feature:search`, `:feature:detail`）＋ `iosApp` Xcode プロジェクトを構築。
+- **意思決定・技術メモ**:
+  - **AGP 9.5.3 対応**: `com.android.application` と `kotlin("multiplatform")` の分離要件に従い、`:androidApp`（Android シェル）と `:composeApp`（`com.android.kotlin.multiplatform.library` + `kotlin { android { ... } }`）に分離。
+  - **CMP 1.13.0 対応**: 1.10+ の指針に従い非推奨の `compose.*` ショートカットを排し、明示的な Maven 座標で Version Catalog 管理。
+  - **compileSdk 37.2**: 最新安定版 Compose 1.13.0 / Coil 3.7.0 / AndroidX Core 1.19.0 の AAR メタデータ要件に合わせ `compileSdk { version = release(37) { minorApiLevel = 2 } }` を採用。
+- **検証結果**:
+  - `./gradlew :androidApp:assembleDebug` — **PASS**（`androidApp-debug.apk` 生成確認）
+  - `./gradlew :composeApp:wasmJsBrowserDistribution` — **PASS**（`index.html`, `composeApp.js`, `*.wasm` 生成確認）
+  - `./gradlew :composeApp:compileKotlinIosSimulatorArm64 :composeApp:compileKotlinIosArm64` — **PASS**（全7 KMP モジュールの iOS コンパイル成功）
+  - ※ ローカルでの iOS Framework 最終リンク（`linkDebugFrameworkIosSimulatorArm64`）は Xcode ライセンス未同意（`xcrun exit 69`）および `xcode-select` 未切替のため未完了。ユーザー環境で `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer` と `sudo xcodebuild -license accept` 実行後にリンク可能（GitHub Actions macOS Runner でも自動検証予定）。
+- **次回セッションへの引き継ぎ**:
+  - Issue #2（`feature/#2-lint-format`）：`ktlint-gradle` (`15.0.1`) および `detekt` (`1.23.8`) を全モジュールへ導入し、`./gradlew ktlintCheck detekt` を通過させる。
 
 ---
 
@@ -81,6 +87,8 @@
    - 各ライブラリ選定について競合候補と除外理由を定量・定性的に整理し、第三者評価および将来の設計変更時の判断基準として保存。
 4. **GitHub プロジェクト管理の完全自動化**:
    - `gh` CLI を利用し、優先度/カテゴリ別ラベル・マイルストーン・Acceptance Criteria 付き Issue（全15件）を一括生成。
+5. **Maven メタデータ直接照会による最新安定版検証**:
+   - ハルシネーションを防ぐため、Maven Central / Google Maven / Gradle 公式エンドポイントから直接最新安定版を取得し、AGP 9.5.3 / CMP 1.13.0 / API 37.2 の最新仕様に一発適合させた。
 
 ---
 
