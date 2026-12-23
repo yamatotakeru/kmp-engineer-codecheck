@@ -52,7 +52,8 @@
 3. **コミット粒度**: 論理的な変更単位ごとに小さくコミットし、Conventional Commits 形式（`feat:`, `fix:`, `test:`, `chore:`, `docs:`, `ci:`, `refactor:`）を使用する
 4. **ローカル検証**: PR 作成前に可能な範囲で ktlint / detekt / ビルド / テストを実行しパスさせる
 5. **PR 運用**: Issue 番号をリンク（`Closes #<番号>`）し、変更概要・確認内容・スクリーンショット（UI変更時）を記載する
-6. **仕様・設計判断の記録**: 重要な設計判断（例：GitHub Search API の `watchers_count` 仕様対応など）は KDoc および `docs/adr/` に残す
+6. **ローカル Antigravity PR レビュー**: PR 作成後・マージ前に `.agents/skills/pr-review/SKILL.md` に従い、独立した read-only Reviewer サブエージェントでコードレビューを実行し、`gh pr comment` で PR に記録する（`[Critical]` / `[Major]` 指摘は修正後にマージ）
+7. **仕様・設計判断の記録**: 重要な設計判断（例：GitHub Search API の `watchers_count` 仕様対応など）は KDoc および `docs/adr/` に残す
 
 ---
 
