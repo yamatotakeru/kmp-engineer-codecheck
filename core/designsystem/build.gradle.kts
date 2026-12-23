@@ -46,12 +46,19 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.model)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
+            implementation(libs.compose.material.icons.extended)
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.ui.tooling.preview)
         }
     }
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "jp.co.yumemi.codecheck.core.designsystem.resources"
 }
