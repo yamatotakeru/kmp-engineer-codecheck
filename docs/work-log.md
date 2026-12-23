@@ -9,12 +9,12 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-23 14:45 JST |
-| **現在フェーズ** | Phase 1 完了（Issue #1〜#4 完了）→ 次は Phase 2（Issue #5） |
-| **累計実績時間 / 上限** | **3.5h / 32.0h**（残り 28.5h） |
-| **完了済み作業** | Phase 0（計画・ADR・Issue #1〜#15・PR #16）、Phase 1 全件（#1 PR #17 / #2 PR #18 / #3 PR #19 / #4 PR #20） |
-| **次のアクション（最優先）** | Phase 2 開始：`feature/#5-github-api-client` ブランチを作成し、Issue #5（GitHub API クライアント＆エラーハンドリング基盤）を実装する |
-| **手動対応待ち・環境注意点** | 1. AI PR レビュー（`.github/workflows/ai-pr-review.yml`）を有効化する場合、GitHub リポジトリ Settings > Secrets and variables > Actions に `GEMINI_API_KEY` を登録（未登録時は安全にスキップ）<br>2. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
+| **最終更新日時** | 2026-12-23 15:00 JST |
+| **現在フェーズ** | Phase 2: コア機能・DI・単体テスト（Issue #5 完了 → 次は Issue #6） |
+| **累計実績時間 / 上限** | **4.25h / 32.0h**（残り 27.75h） |
+| **完了済み作業** | Phase 0（PR #16）、Phase 1（#1〜#4 / PR #17〜#20）、Antigravity ローカル PR レビュースキル（PR #21）、Issue #5（GitHub API クライアント＆エラーハンドリング基盤） |
+| **次のアクション（最優先）** | `feature/#6-koin-di` ブランチを作成し、Issue #6（Koin DI 構成および Android / iOS / Web 初期化）を実装する |
+| **手動対応待ち・環境注意点** | 1. AI PR レビュー（CI）を有効化する場合、GitHub Secrets に `GEMINI_API_KEY` を登録（ローカル Antigravity PR レビューは API キー不要で稼働中）<br>2. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
 
 ---
 
@@ -27,7 +27,7 @@
 | Phase 1 | #2 | Linter / Formatter（ktlint + detekt）導入 | 1.0h | 0.5h | 完了 | [#2](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/2) | [#18](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/18) |
 | Phase 1 | #3 | Build Variant（Android Flavor / BuildKonfig）設定 | 1.0h | 0.5h | 完了 | [#3](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/3) | [#19](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/19) |
 | Phase 1 | #4 | GitHub Actions（Build/Lint/Test）・PRテンプレート・AIレビュー | 1.5h | 0.75h | 完了 | [#4](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/4) | [#20](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/20) |
-| Phase 2 | #5 | GitHub API クライアント＆エラーハンドリング基盤 | 2.0h | 0.0h | 未着手 | [#5](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/5) | - |
+| Phase 2 | #5 | GitHub API クライアント＆エラーハンドリング基盤 | 2.0h | 0.75h | 完了 | [#5](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/5) | [#22](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/22) |
 | Phase 2 | #6 | DI（Koin）構成とマルチプラットフォーム初期化 | 1.5h | 0.0h | 未着手 | [#6](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/6) | - |
 | Phase 2 | #7 | Data / Network 層 Unit テスト（Ktor MockEngine） | 2.0h | 0.0h | 未着手 | [#7](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/7) | - |
 | Phase 3 | #8 | Material 3 Theme・ダークモード・多言語（日/英）基盤 | 2.0h | 0.0h | 未着手 | [#8](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/8) | - |
@@ -38,7 +38,7 @@
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.0h | 未着手 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | - |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.0h | 未着手 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | - |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **3.5h** | **進行中** | **#1〜#4完了（Phase 1完）** | - |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **4.25h** | **進行中** | **#1〜#5完了 / #6〜#15残** | - |
 
 ---
 
@@ -113,6 +113,19 @@
   - `./gradlew :core:model:iosSimulatorArm64Test` — **PASS**（Xcode 27.3 / iOS Simulator 27.3 で通過）
 - **次回アクション（Phase 2 開始）**:
   - Issue #5（`feature/#5-github-api-client`）：GitHub Search API / Repo Detail API クライアント、`AppError` エラーハンドリング、Domain Model & Mapper を実装する。
+
+### Session 06（2026-12-23 / 実績: 0.75h）
+- **対象 Issue**: PR Review Skill 整備（PR [#21](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/21)）＋ [#5](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/5)
+- **実施内容**:
+  - 他プロジェクトでもそのまま再利用可能なローカル Antigravity PR レビュースキル（`.agents/skills/pr-review/SKILL.md`）を作成し、`AGENTS.md` の PR 運用ルールへ組み込み（PR #21 マージ済）。
+  - `:core:model`: `GitHubRepository`, `SearchResult`, `AppError`（Network / Timeout / RateLimit / Http / Serialization / Unknown）, `AppResult<T>` を実装。
+  - `:core:network`: 3プラットフォーム向け `expect/actual` HttpClientEngine（OkHttp / Darwin / Js）、`GitHubHttpClientFactory`（Authorization ヘッダログ秘匿・タイムアウト・GitHub API Version ヘッダ設定）、DTO（`subscribers_count` 対応）、`GitHubApiClient`、`NetworkErrorMapper` を実装。
+  - `:core:data`: `GitHubRepositoryMapper`（`subscribers_count` 優先フォールバック）、`GitHubRepoRepository` / `DefaultGitHubRepoRepository`（`CancellationException` 再送出・空クエリガード）を実装。
+- **検証結果**:
+  - `./gradlew ktlintCheck detekt testAndroidHostTest :androidApp:assembleProdDebug :composeApp:wasmJsBrowserDistribution :composeApp:compileKotlinIosSimulatorArm64` — **PASS**
+  - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #22 レビュー実施。
+- **次回アクション**:
+  - Issue #6（`feature/#6-koin-di`）：Koin DI モジュール構成と Android / iOS / Web の3プラットフォーム初期化を実装する。
 
 ---
 
