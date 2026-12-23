@@ -1,10 +1,46 @@
+import com.codingfeline.buildkonfig.compiler.FieldSpec
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidKotlinMultiplatformLibrary)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.buildKonfig)
+}
+
+val localProperties =
+    Properties().apply {
+        val localFile = rootProject.file("local.properties")
+        if (localFile.exists()) {
+            localFile.inputStream().use { load(it) }
+        }
+    }
+
+val githubApiToken: String =
+    providers
+        .environmentVariable("GITHUB_TOKEN")
+        .orElse(localProperties.getProperty("github.token", ""))
+        .get()
+
+buildkonfig {
+    packageName = "jp.co.yumemi.codecheck.core.network"
+    objectName = "NetworkBuildConfig"
+
+    defaultConfigs {
+        buildConfigField(FieldSpec.Type.STRING, "APP_ENV", "prod")
+        buildConfigField(FieldSpec.Type.STRING, "GITHUB_API_BASE_URL", "https://api.github.com")
+        buildConfigField(FieldSpec.Type.BOOLEAN, "ENABLE_HTTP_LOGGING", "false")
+        buildConfigField(FieldSpec.Type.STRING, "GITHUB_API_TOKEN", githubApiToken)
+    }
+
+    defaultConfigs("dev") {
+        buildConfigField(FieldSpec.Type.STRING, "APP_ENV", "dev")
+        buildConfigField(FieldSpec.Type.STRING, "GITHUB_API_BASE_URL", "https://api.github.com")
+        buildConfigField(FieldSpec.Type.BOOLEAN, "ENABLE_HTTP_LOGGING", "true")
+        buildConfigField(FieldSpec.Type.STRING, "GITHUB_API_TOKEN", githubApiToken)
+    }
 }
 
 kotlin {

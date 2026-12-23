@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.kotlinSerialization) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.buildKonfig) apply false
 }
 
 val ktlintCliVersion = libs.versions.ktlintCli.get()
@@ -27,8 +28,10 @@ subprojects {
             android.set(false)
             ignoreFailures.set(false)
             filter {
-                exclude("**/generated/**")
-                exclude("**/build/**")
+                exclude { element ->
+                    val path = element.file.path.replace('\\', '/')
+                    path.contains("/build/generated/") || path.contains("/generated/")
+                }
             }
         }
 

@@ -9,12 +9,12 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-23 14:25 JST |
-| **現在フェーズ** | Phase 1: 基盤・品質・CI/CD（Issue #1〜#2 完了 → 次は Issue #3） |
-| **累計実績時間 / 上限** | **2.25h / 32.0h**（残り 29.75h） |
-| **完了済み作業** | Phase 0（計画・ADR・Issue #1〜#15作成・PR #16マージ）、Issue #1（マルチモジュールKMP/CMP基盤構築・PR #17マージ）、Issue #2（ktlint + detekt 導入・Xcode 27.3 iOS Framework リンク検証） |
-| **次のアクション（最優先）** | `feature/#3-build-variant` ブランチを作成し、Issue #3（Android Flavors `dev`/`prod` + BuildKonfig）を実装する |
-| **手動対応待ち・環境注意点** | 1. Issue #4 着手時に AI PR レビュー用の GitHub Secret（例: `GEMINI_API_KEY`）登録が必要<br>2. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
+| **最終更新日時** | 2026-12-23 14:35 JST |
+| **現在フェーズ** | Phase 1: 基盤・品質・CI/CD（Issue #1〜#3 完了 → 次は Issue #4） |
+| **累計実績時間 / 上限** | **2.75h / 32.0h**（残り 29.25h） |
+| **完了済み作業** | Phase 0（計画・ADR・Issue #1〜#15作成・PR #16マージ）、Issue #1（PR #17）、Issue #2（PR #18）、Issue #3（Android Flavors `dev`/`prod` + BuildKonfig 導入） |
+| **次のアクション（最優先）** | `feature/#4-ci-cd-ai-review` ブランチを作成し、Issue #4（GitHub Actions Build/Lint/Test + PRテンプレート + AI PRレビュー）を構築する |
+| **手動対応待ち・環境注意点** | 1. Issue #4 の AI PR レビュー稼働のため、GitHub リポジトリ Secrets に `GEMINI_API_KEY` を登録すると自動コメントが有効化される（未登録時は安全にスキップする設計）<br>2. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
 
 ---
 
@@ -25,7 +25,7 @@
 | Phase 0 | - | 要件整理・計画策定・ADR・AI引き継ぎ資料・Issue一括作成 | (バッファ内) | 0.75h | 完了 | #1〜#15 | [#16](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/16) |
 | Phase 1 | #1 | マルチモジュール基盤・`.gitignore`・ブランチ運用 | 2.0h | 1.0h | 完了 | [#1](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/1) | [#17](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/17) |
 | Phase 1 | #2 | Linter / Formatter（ktlint + detekt）導入 | 1.0h | 0.5h | 完了 | [#2](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/2) | [#18](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/18) |
-| Phase 1 | #3 | Build Variant（Android Flavor / BuildKonfig）設定 | 1.0h | 0.0h | 未着手 | [#3](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/3) | - |
+| Phase 1 | #3 | Build Variant（Android Flavor / BuildKonfig）設定 | 1.0h | 0.5h | 完了 | [#3](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/3) | [#19](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/19) |
 | Phase 1 | #4 | GitHub Actions（Build/Lint/Test）・PRテンプレート・AIレビュー | 1.5h | 0.0h | 未着手 | [#4](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/4) | - |
 | Phase 2 | #5 | GitHub API クライアント＆エラーハンドリング基盤 | 2.0h | 0.0h | 未着手 | [#5](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/5) | - |
 | Phase 2 | #6 | DI（Koin）構成とマルチプラットフォーム初期化 | 1.5h | 0.0h | 未着手 | [#6](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/6) | - |
@@ -38,7 +38,7 @@
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.0h | 未着手 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | - |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.0h | 未着手 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | - |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **2.25h** | **進行中** | **#1〜#2完了 / #3〜#15残** | - |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **2.75h** | **進行中** | **#1〜#3完了 / #4〜#15残** | - |
 
 ---
 
@@ -85,6 +85,20 @@
   - `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` — **PASS**（Xcode 27.3 環境で iOS Simulator Arm64 Framework リンクまで完全成功！）
 - **次回アクション**:
   - Issue #3（`feature/#3-build-variant`）：Android Flavors（`dev`/`prod`）および `BuildKonfig`（`0.25.0`）設定を導入する。
+
+### Session 04（2026-12-23 / 実績: 0.5h）
+- **対象 Issue**: [#3](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/3)
+- **実施内容**:
+  - `:androidApp` に `environment` フレーバーディメンション（`dev` / `prod`）を追加し、`applicationIdSuffix = ".dev"`、`versionNameSuffix = "-dev"` およびフレーバー別 `strings.xml`（アプリ表示名）を設定。
+  - `:core:network` に `BuildKonfig` (`0.25.0`) を導入し、`prod` / `dev`（`-Pbuildkonfig.flavor=dev`）別の `NetworkBuildConfig` と型安全ラッパー `ApiEnvironment` を実装。`GITHUB_TOKEN` は環境変数または `.gitignore` 対象の `local.properties` から安全に注入。
+  - `:composeApp` の iOS Framework に `-Xbinary=bundleId=jp.co.yumemi.codecheck.composeapp` を明示指定し、リンク時警告を解消。
+  - `.editorconfig` / `build.gradle.kts` で自動生成ファイル（`build/generated/`）を ktlint 対象外に整理。
+- **検証結果**:
+  - `./gradlew ktlintCheck detekt` — **PASS**
+  - `./gradlew :androidApp:assembleDevDebug -Pbuildkonfig.flavor=dev` — **PASS**（`androidApp-dev-debug.apk` 生成確認）
+  - `./gradlew :androidApp:assembleProdDebug :composeApp:wasmJsBrowserDistribution` — **PASS**（`androidApp-prod-debug.apk` および Web 配布物生成確認）
+- **次回アクション**:
+  - Issue #4（`feature/#4-ci-cd-ai-review`）：GitHub Actions（Build / Lint / Test）、PR テンプレート、および AI PR レビューワークフローを導入する。
 
 ---
 
