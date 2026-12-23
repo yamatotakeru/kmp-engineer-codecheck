@@ -9,11 +9,11 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-23 15:35 JST |
-| **現在フェーズ** | Phase 2 完了（Issue #5〜#7 完了）→ 次は Phase 3（Issue #8〜#11） |
-| **累計実績時間 / 上限** | **5.25h / 32.0h**（残り 26.75h） |
-| **完了済み作業** | Phase 0（PR #16）、Phase 1（#1〜#4 / PR #17〜#20）、PR Review Skill（PR #21）、Phase 2 全件（#5 PR #22 / #6 PR #23 / #7 PR #24） |
-| **次のアクション（最優先）** | Phase 3 開始：`feature/#8-designsystem-theme-i18n` ブランチを作成し、Issue #8（Material 3 Theme・ダークモード・日英多言語リソース基盤）を実装する |
+| **最終更新日時** | 2026-12-23 16:05 JST |
+| **現在フェーズ** | Phase 3: UI/UX・検索＆詳細画面（Issue #8 完了 → 次は Issue #9） |
+| **累計実績時間 / 上限** | **5.75h / 32.0h**（残り 26.25h） |
+| **完了済み作業** | Phase 0〜2 完了（PR #16〜#24）、Issue #8（Material 3 Theme・ダークモード・日英多言語リソース基盤） |
+| **次のアクション（最優先）** | `feature/#9-search-screen` ブランチを作成し、Issue #9（リポジトリ検索画面・SearchViewModel・エラー/空状態 UI）を実装する |
 | **手動対応待ち・環境注意点** | 1. AI PR レビュー（CI）を有効化する場合、GitHub Secrets に `GEMINI_API_KEY` を登録（ローカル Antigravity PR レビューは API キー不要で全 PR 稼働中）<br>2. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages を有効化する必要あり |
 
 ---
@@ -30,7 +30,7 @@
 | Phase 2 | #5 | GitHub API クライアント＆エラーハンドリング基盤 | 2.0h | 0.75h | 完了 | [#5](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/5) | [#22](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/22) |
 | Phase 2 | #6 | DI（Koin）構成とマルチプラットフォーム初期化 | 1.5h | 0.5h | 完了 | [#6](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/6) | [#23](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/23) |
 | Phase 2 | #7 | Data / Network 層 Unit テスト（Ktor MockEngine） | 2.0h | 0.5h | 完了 | [#7](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/7) | [#24](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/24) |
-| Phase 3 | #8 | Material 3 Theme・ダークモード・多言語（日/英）基盤 | 2.0h | 0.0h | 未着手 | [#8](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/8) | - |
+| Phase 3 | #8 | Material 3 Theme・ダークモード・多言語（日/英）基盤 | 2.0h | 0.5h | 完了 | [#8](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/8) | [#25](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/25) |
 | Phase 3 | #9 | リポジトリ検索画面・ViewModel・エラー/空状態UI | 2.5h | 0.0h | 未着手 | [#9](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/9) | - |
 | Phase 3 | #10 | リポジトリ詳細画面（オーナーアイコン・言語・各数値） | 2.0h | 0.0h | 未着手 | [#10](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/10) | - |
 | Phase 3 | #11 | 画面回転・Adaptive 2ペイン・マイクロインタラクション | 2.5h | 0.0h | 未着手 | [#11](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/11) | - |
@@ -38,7 +38,7 @@
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.0h | 未着手 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | - |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.0h | 未着手 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | - |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **5.25h** | **進行中** | **#1〜#7完了（Phase 2完）** | - |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **5.75h** | **進行中** | **#1〜#8完了 / #9〜#15残** | - |
 
 ---
 
@@ -154,6 +154,18 @@
   - `./gradlew :core:model:iosSimulatorArm64Test :core:network:iosSimulatorArm64Test :core:data:iosSimulatorArm64Test` — **PASS**（iOS Simulator 27.3）
 - **次回アクション（Phase 3 開始）**:
   - Issue #8（`feature/#8-designsystem-theme-i18n`）：Material 3 Theme・ダークモード・日英多言語リソース基盤を実装する。
+
+### Session 09（2026-12-23 / 実績: 0.5h）
+- **対象 Issue**: [#8](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/8)
+- **実施内容**:
+  - `:core:designsystem` に Material 3 ライト/ダークカラースキーム（`Color.kt`・言語別アクセントカラー含む）、タイポグラフィ（`Type.kt`）、シェイプ（`Shape.kt`）、`ThemeMode`（SYSTEM / LIGHT / DARK）、`CodeCheckTheme` を実装。
+  - Compose Multiplatform Resources（`publicResClass = true`）にて `values/strings.xml`（英語）および `values-ja/strings.xml`（日本語）を全画面・エラー・アクセシビリティ文言まで整備。
+  - 共通コンポーネント：`AppError.toLocalizedMessage()`, `StatusPlaceholder`, `rememberShimmerBrush`, `ThemeToggleButton` を実装。
+- **検証結果**:
+  - `./gradlew ktlintCheck detekt :androidApp:assembleProdDebug :composeApp:wasmJsBrowserDistribution :composeApp:compileKotlinIosSimulatorArm64` — **PASS**
+  - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #25 レビュー実施。
+- **次回アクション**:
+  - Issue #9（`feature/#9-search-screen`）：リポジトリ検索画面・`SearchViewModel`・エラー/空状態/ローディング UI を実装する。
 
 ---
 

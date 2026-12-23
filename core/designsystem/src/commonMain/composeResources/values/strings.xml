@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App & Navigation -->
+    <string name="app_title">GitHub Repo Search</string>
+    <string name="action_back">Back</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_search">Search</string>
+
+    <!-- Theme Mode -->
+    <string name="theme_mode_toggle_cd">Switch theme mode</string>
+    <string name="theme_mode_system">System theme</string>
+    <string name="theme_mode_light">Light theme</string>
+    <string name="theme_mode_dark">Dark theme</string>
+
+    <!-- Search Screen -->
+    <string name="search_placeholder">Search GitHub repositories…</string>
+    <string name="search_initial_title">Explore GitHub Repositories</string>
+    <string name="search_initial_description">Enter a keyword such as "kotlin" or "compose" to find repositories.</string>
+    <string name="search_empty_title">No repositories found</string>
+    <string name="search_empty_description">Try adjusting your search keywords and try again.</string>
+    <string name="search_results_count">%1$d repositories found</string>
+    <string name="search_loading">Searching repositories…</string>
+
+    <!-- Detail Screen -->
+    <string name="detail_title">Repository Details</string>
+    <string name="detail_placeholder_title">Select a repository</string>
+    <string name="detail_placeholder_description">Choose a repository from the list to inspect its details.</string>
+    <string name="detail_owner_avatar_cd">%1$s avatar</string>
+    <string name="detail_language_label">Language</string>
+    <string name="detail_language_unknown">Not specified</string>
+    <string name="detail_stars_label">Stars</string>
+    <string name="detail_watchers_label">Watchers</string>
+    <string name="detail_forks_label">Forks</string>
+    <string name="detail_issues_label">Open Issues</string>
+    <string name="detail_description_empty">No description provided.</string>
+    <string name="detail_refreshing_stats">Updating latest metrics…</string>
+    <string name="detail_refresh_failed_notice">Showing cached search metrics (failed to fetch live details).</string>
+
+    <!-- Error Messages -->
+    <string name="error_title">Something went wrong</string>
+    <string name="error_network">Unable to connect. Please check your internet connection.</string>
+    <string name="error_timeout">The request timed out. Please try again.</string>
+    <string name="error_rate_limit">GitHub API rate limit exceeded. Please wait a moment and retry.</string>
+    <string name="error_rate_limit_retry_after">GitHub API rate limit exceeded. Please retry after %1$d seconds.</string>
+    <string name="error_http">Server returned an error (HTTP %1$d).</string>
+    <string name="error_serialization">Failed to parse the response from GitHub.</string>
+    <string name="error_unknown">An unexpected error occurred. Please try again.</string>
+</resources>
