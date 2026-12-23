@@ -35,7 +35,7 @@ class DetailViewModel(
      */
     fun selectRepository(selected: GitHubRepository) {
         val current = mutableUiState.value
-        if (current.repository?.id == selected.id && !current.isRefreshingDetail && current.refreshError == null) {
+        if (current.repository?.id == selected.id && current.refreshError == null) {
             return
         }
 
@@ -63,7 +63,9 @@ class DetailViewModel(
      * 現在選択中のリポジトリの詳細補完を再試行する。
      */
     fun retryRefresh() {
-        val currentRepo = mutableUiState.value.repository ?: return
+        val current = mutableUiState.value
+        if (current.isRefreshingDetail) return
+        val currentRepo = current.repository ?: return
         if (currentRepo.ownerName.isBlank() || currentRepo.name.isBlank()) return
 
         val requestId = ++latestRequestId

@@ -43,6 +43,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,7 +53,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,6 +64,7 @@ import coil3.compose.SubcomposeAsyncImage
 import jp.co.yumemi.codecheck.core.designsystem.component.StatusPlaceholder
 import jp.co.yumemi.codecheck.core.designsystem.component.rememberShimmerProgress
 import jp.co.yumemi.codecheck.core.designsystem.component.shimmerPlaceholder
+import jp.co.yumemi.codecheck.core.designsystem.component.toLocalizedMessage
 import jp.co.yumemi.codecheck.core.designsystem.resources.Res
 import jp.co.yumemi.codecheck.core.designsystem.resources.action_back
 import jp.co.yumemi.codecheck.core.designsystem.resources.action_retry
@@ -76,6 +82,7 @@ import jp.co.yumemi.codecheck.core.designsystem.resources.detail_stars_label
 import jp.co.yumemi.codecheck.core.designsystem.resources.detail_title
 import jp.co.yumemi.codecheck.core.designsystem.resources.detail_watchers_label
 import jp.co.yumemi.codecheck.core.designsystem.theme.languageAccentColor
+import jp.co.yumemi.codecheck.core.model.AppError
 import jp.co.yumemi.codecheck.core.model.GitHubRepository
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -129,8 +136,10 @@ fun DetailScreen(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .semantics { contentDescription = refreshingDesc }
-                        .testTag("detail_refresh_indicator"),
+                        .semantics {
+                            contentDescription = refreshingDesc
+                            liveRegion = LiveRegionMode.Polite
+                        }.testTag("detail_refresh_indicator"),
             )
         }
 
@@ -160,7 +169,8 @@ fun DetailScreen(
             } else {
                 DetailBody(
                     repository = repository,
-                    hasRefreshError = uiState.refreshError != null,
+                    refreshError = uiState.refreshError,
+                    isRefreshing = uiState.isRefreshingDetail,
                     onRetryRefresh = onRetryRefresh,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -201,10 +211,16 @@ private fun DetailInlineHeader(onBackClick: () -> Unit) {
 @Composable
 private fun DetailBody(
     repository: GitHubRepository,
-    hasRefreshError: Boolean,
+    refreshError: AppError?,
+    isRefreshing: Boolean,
     onRetryRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var lastRefreshError by remember { mutableStateOf<AppError?>(null) }
+    if (refreshError != null) {
+        lastRefreshError = refreshError
+    }
+
     Box(
         modifier =
             modifier
@@ -217,11 +233,18 @@ private fun DetailBody(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             AnimatedVisibility(
-                visible = hasRefreshError,
+                visible = refreshError != null,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically(),
             ) {
-                RefreshFallbackBanner(onRetryRefresh = onRetryRefresh)
+                val displayedError = refreshError ?: lastRefreshError
+                if (displayedError != null) {
+                    RefreshFallbackBanner(
+                        error = displayedError,
+                        isRefreshing = isRefreshing,
+                        onRetryRefresh = onRetryRefresh,
+                    )
+                }
             }
 
             RepositoryHeaderCard(repository = repository)
@@ -232,12 +255,20 @@ private fun DetailBody(
 }
 
 @Composable
-private fun RefreshFallbackBanner(onRetryRefresh: () -> Unit) {
+private fun RefreshFallbackBanner(
+    error: AppError,
+    isRefreshing: Boolean,
+    onRetryRefresh: () -> Unit,
+) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        modifier = Modifier.fillMaxWidth().testTag("detail_refresh_error_banner"),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .semantics { liveRegion = LiveRegionMode.Polite }
+                .testTag("detail_refresh_error_banner"),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -249,13 +280,22 @@ private fun RefreshFallbackBanner(onRetryRefresh: () -> Unit) {
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
             )
-            Text(
-                text = stringResource(Res.string.detail_refresh_failed_notice),
-                style = MaterialTheme.typography.bodySmall,
+            Column(
                 modifier = Modifier.weight(1f),
-            )
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = stringResource(Res.string.detail_refresh_failed_notice),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                Text(
+                    text = error.toLocalizedMessage(),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             TextButton(
                 onClick = onRetryRefresh,
+                enabled = !isRefreshing,
                 modifier = Modifier.testTag("detail_retry_button"),
             ) {
                 Text(
@@ -312,11 +352,12 @@ private fun RepositoryHeaderCard(repository: GitHubRepository) {
                 }
             }
 
+            val normalizedDescription = repository.description?.takeIf { it.isNotBlank() }
             Text(
-                text = repository.description ?: stringResource(Res.string.detail_description_empty),
+                text = normalizedDescription ?: stringResource(Res.string.detail_description_empty),
                 style = MaterialTheme.typography.bodyLarge,
                 color =
-                    if (repository.description != null) {
+                    if (normalizedDescription != null) {
                         MaterialTheme.colorScheme.onSurface
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
@@ -361,7 +402,7 @@ private fun OwnerAvatar(
             },
             error = {
                 AvatarFallback(
-                    contentDescription = null,
+                    contentDescription = contentDesc,
                     modifier = Modifier.fillMaxSize(),
                 )
             },
@@ -390,7 +431,8 @@ private fun AvatarFallback(
 @Composable
 private fun LanguageBadgeCard(language: String?) {
     val languageLabel = stringResource(Res.string.detail_language_label)
-    val languageValue = language ?: stringResource(Res.string.detail_language_unknown)
+    val normalizedLanguage = language?.takeIf { it.isNotBlank() }
+    val languageValue = normalizedLanguage ?: stringResource(Res.string.detail_language_unknown)
 
     ElevatedCard(
         shape = MaterialTheme.shapes.medium,
@@ -401,28 +443,34 @@ private fun LanguageBadgeCard(language: String?) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics(mergeDescendants = true) {
-                    contentDescription = "$languageLabel: $languageValue"
-                }.testTag("detail_language"),
+                .semantics(mergeDescendants = true) {}
+                .testTag("detail_language"),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Code,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp),
-            )
-            Text(
-                text = languageLabel,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.weight(1f))
             Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Code,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp),
+                )
+                Text(
+                    text = languageLabel,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+            Row(
+                modifier = Modifier.weight(1f, fill = false).padding(start = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -433,7 +481,7 @@ private fun LanguageBadgeCard(language: String?) {
                             .clip(CircleShape)
                             .background(
                                 languageAccentColor(
-                                    language = language,
+                                    language = normalizedLanguage,
                                     fallback = MaterialTheme.colorScheme.outline,
                                 ),
                             ),
@@ -461,14 +509,14 @@ private fun MetricsGrid(repository: GitHubRepository) {
                 icon = Icons.Rounded.Star,
                 iconTint = MaterialTheme.colorScheme.tertiary,
                 label = stringResource(Res.string.detail_stars_label),
-                value = repository.stargazersCount.toString(),
+                value = repository.stargazersCount.formatWithCommas(),
                 modifier = Modifier.weight(1f).testTag("detail_stars"),
             )
             MetricCard(
                 icon = Icons.Rounded.Visibility,
                 iconTint = MaterialTheme.colorScheme.primary,
                 label = stringResource(Res.string.detail_watchers_label),
-                value = repository.watchersCount.toString(),
+                value = repository.watchersCount.formatWithCommas(),
                 modifier = Modifier.weight(1f).testTag("detail_watchers"),
             )
         }
@@ -480,14 +528,14 @@ private fun MetricsGrid(repository: GitHubRepository) {
                 icon = Icons.Rounded.AccountTree,
                 iconTint = MaterialTheme.colorScheme.secondary,
                 label = stringResource(Res.string.detail_forks_label),
-                value = repository.forksCount.toString(),
+                value = repository.forksCount.formatWithCommas(),
                 modifier = Modifier.weight(1f).testTag("detail_forks"),
             )
             MetricCard(
                 icon = Icons.Rounded.BugReport,
                 iconTint = MaterialTheme.colorScheme.error,
                 label = stringResource(Res.string.detail_issues_label),
-                value = repository.openIssuesCount.toString(),
+                value = repository.openIssuesCount.formatWithCommas(),
                 modifier = Modifier.weight(1f).testTag("detail_issues"),
             )
         }
@@ -508,10 +556,7 @@ private fun MetricCard(
             CardDefaults.elevatedCardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ),
-        modifier =
-            modifier.semantics(mergeDescendants = true) {
-                contentDescription = "$label: $value"
-            },
+        modifier = modifier.semantics(mergeDescendants = true) {},
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -543,6 +588,33 @@ private fun MetricCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+    }
+}
+
+private const val THOUSANDS_GROUP_SIZE = 3
+
+/**
+ * プラットフォーム非依存で整数を3桁カンマ区切り文字列へ整形する。
+ */
+internal fun Int.formatWithCommas(): String {
+    val raw = toString()
+    val isNegative = raw.startsWith('-')
+    val digits = if (isNegative) raw.substring(1) else raw
+    if (digits.length <= THOUSANDS_GROUP_SIZE) return raw
+
+    return buildString(raw.length + digits.length / THOUSANDS_GROUP_SIZE) {
+        if (isNegative) append('-')
+        val firstGroupLength = digits.length % THOUSANDS_GROUP_SIZE
+        if (firstGroupLength > 0) {
+            append(digits, 0, firstGroupLength)
+            append(',')
+        }
+        var index = firstGroupLength
+        while (index < digits.length) {
+            if (index > firstGroupLength) append(',')
+            append(digits, index, index + THOUSANDS_GROUP_SIZE)
+            index += THOUSANDS_GROUP_SIZE
         }
     }
 }
