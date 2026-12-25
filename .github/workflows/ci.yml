@@ -85,5 +85,5 @@ jobs:
       - name: Link iOS Simulator Arm64 Framework
         run: ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64 --stacktrace
 
-      - name: Run iOS Simulator Arm64 Unit Tests
-        run: ./gradlew :core:model:iosSimulatorArm64Test :core:network:iosSimulatorArm64Test :core:data:iosSimulatorArm64Test --stacktrace
+      - name: Run iOS Simulator Arm64 Unit & Compose UI Tests
+        run: ./gradlew :core:model:iosSimulatorArm64Test :core:network:iosSimulatorArm64Test :core:data:iosSimulatorArm64Test :feature:search:iosSimulatorArm64Test :feature:detail:iosSimulatorArm64Test :composeApp:iosSimulatorArm64Test --stacktrace

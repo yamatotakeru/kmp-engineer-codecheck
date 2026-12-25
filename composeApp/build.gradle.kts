@@ -91,5 +91,8 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.kotlinx.coroutines.core)
         }
+        iosTest.dependencies {
+            implementation(libs.compose.ui.test)
+        }
     }
 }
