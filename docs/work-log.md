@@ -9,10 +9,10 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-25 14:15 JST |
-| **現在フェーズ** | **全フェーズ完了（Phase 0〜5 / Issue #1〜#15 全完了）** |
-| **累計実績時間 / 上限** | **10.5h / 32.0h**（残りバッファ 21.5h） |
-| **完了済み作業** | 全 15 Issue 完了（PR #16〜#32）：マルチモジュール・Lint/CI・API/DI/テスト基盤・Material3 テーマ＆多言語・検索/詳細/Adaptive List-Detail・Unit/UI テスト・GitHub Pages 公開・3PF QA・README/KDoc/ADR 総仕上げ |
+| **最終更新日時** | 2026-12-25 15:35 JST |
+| **現在フェーズ** | **全フェーズ完了（Phase 0〜5 / Issue #1〜#15 ＋ 改善 Issue #33 全完了）** |
+| **累計実績時間 / 上限** | **10.75h / 32.0h**（残りバッファ 21.25h） |
+| **完了済み作業** | 全 15 Issue ＋ CI 改善 Issue #33 完了（PR #16〜#32, #34）：マルチモジュール・Lint/CI・API/DI/テスト基盤・Material3 テーマ＆多言語・検索/詳細/Adaptive List-Detail・Unit/UI テスト・GitHub Pages 公開・3PF QA・README/KDoc/ADR・CI concurrency ＆マージゲート改善 |
 | **次のアクション（最優先）** | 提出準備完了（必要に応じて GitHub Secrets へ `GEMINI_API_KEY` を設定すれば CI 上の自動 AI PR レビューも稼働可能） |
 | **手動対応待ち・環境注意点** | 1. ライブ Web デモ：`https://yamatotakeru.github.io/kmp-engineer-codecheck/`（GitHub Pages 公開済み）<br>2. Android Debug APK：`Deploy Staging` ワークフローの Artifact (`android-debug-apk-prod` / `android-debug-apk-dev`) から取得可能 |
 
@@ -38,7 +38,8 @@
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.5h | 完了 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | [#30](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/30) |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.75h | 完了 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | [#31](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/31) |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.5h | 完了 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | [#32](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/32) |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **10.5h** | **完了** | **#1〜#15 全完了** | - |
+| 改善 | #33 | `main` CI キャンセル防止＆PR マージ前 CI 完了ゲート徹底 | (バッファ内) | 0.25h | 完了 | [#33](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/33) | [#34](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/34) |
+| **合計** | **全16件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **10.75h** | **完了** | **#1〜#15, #33 全完了** | - |
 
 ---
 
@@ -256,6 +257,16 @@
   - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #32 最終レビュー実施。
 - **次回アクション**:
   - 全 15 Issue 完了・提出準備完了。
+
+### Session 17（2026-12-25 / 実績: 0.25h）
+- **対象 Issue**: [#33](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/33)
+- **実施内容**:
+  - ユーザーからのレビュー指摘に基づき、`.github/workflows/ci.yml` の `concurrency.cancel-in-progress` を `${{ github.event_name == 'pull_request' }}` に変更し、PR 上の旧コミットのみキャンセルして `main` ブランチの CI は連続マージ時もキャンセルされないよう修正。
+  - `AGENTS.md` の Git 運用ルールへ「PR マージ前に GitHub Actions の全 CI チェック完了（グリーン）を確認する」ルール（#7）を明文化。
+  - PR #34 自体について、独立 Antigravity PR レビューおよび GitHub Actions の全 CI チェック（Lint / Android & Web Build & Unit Test / iOS Build & Test）グリーン完了を確認してからマージを実施。
+- **検証結果**:
+  - GitHub Actions PR #34 全 CI チェック — **PASS**
+  - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #34 レビュー実施。
 
 ---
 

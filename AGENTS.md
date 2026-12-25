@@ -53,7 +53,8 @@
 4. **ローカル検証**: PR 作成前に可能な範囲で ktlint / detekt / ビルド / テストを実行しパスさせる
 5. **PR 運用**: Issue 番号をリンク（`Closes #<番号>`）し、変更概要・確認内容・スクリーンショット（UI変更時）を記載する
 6. **ローカル Antigravity PR レビュー**: PR 作成後・マージ前に `.agents/skills/pr-review/SKILL.md` に従い、独立した read-only Reviewer サブエージェントでコードレビューを実行し、`gh pr comment` で PR に記録する（`[Critical]` / `[Major]` 指摘は修正後にマージ）
-7. **仕様・設計判断の記録**: 重要な設計判断（例：GitHub Search API の `watchers_count` 仕様対応など）は KDoc および `docs/adr/` に残す
+7. **リモート CI 完了確認ゲート（マージ前必須）**: PR をマージする前に、必ず GitHub Actions 上の全必須 CI チェック（Lint / Android & Web Build & Unit Test / iOS Build & Test）がグリーン（`pass`）で完了するのを待ってからマージする（`gh pr checks <PR番号>` / `gh pr checks <PR番号> --watch` で確認）
+8. **仕様・設計判断の記録**: 重要な設計判断（例：GitHub Search API の `watchers_count` 仕様対応など）は KDoc および `docs/adr/` に残す
 
 ---
 
