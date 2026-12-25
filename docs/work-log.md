@@ -9,12 +9,12 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-25 13:15 JST |
-| **現在フェーズ** | Phase 4: テスト・仮デプロイ・3PF検証（Issue #13 完了 → 次は Issue #14） |
-| **累計実績時間 / 上限** | **9.25h / 32.0h**（残り 22.75h） |
-| **完了済み作業** | Phase 0〜3 完了（PR #16〜#28）、Issue #12（PR #29）、Issue #13（PR #30：GitHub Pages Web 自動デプロイ＆Android prod/dev Debug APK Artifact ワークフロー） |
-| **次のアクション（最優先）** | `feature/#14-cross-platform-qa` ブランチを作成し、Issue #14（Web Chrome・iOS Simulator 横断実機/ブラウザ検証＆不具合修正）を実施する |
-| **手動対応待ち・環境注意点** | 1. AI PR レビュー（CI）を有効化する場合、GitHub Secrets に `GEMINI_API_KEY` を登録（ローカル Antigravity PR レビューは API キー不要で全 PR 稼働中）<br>2. GitHub リポジトリ Settings > Pages で Source を **GitHub Actions** に設定すると `https://yamatotakeru.github.io/kmp-engineer-codecheck/` が自動公開される |
+| **最終更新日時** | 2026-12-25 13:50 JST |
+| **現在フェーズ** | Phase 4 完了（Issue #12〜#14 完了） → 次は Phase 5: 最終ドキュメント仕上げ（Issue #15） |
+| **累計実績時間 / 上限** | **10.0h / 32.0h**（残り 22.0h） |
+| **完了済み作業** | Phase 0〜4 完了（PR #16〜#31）：全機能実装・Unit/UI テスト・GitHub Pages 公開（`https://yamatotakeru.github.io/kmp-engineer-codecheck/`）・Android/iOS/Web 横断 QA 完了 |
+| **次のアクション（最優先）** | `feature/#15-final-docs` ブランチを作成し、Issue #15（`README.md` 充実・KDoc 総点検・AI 活用アピール整理・最終引き継ぎ更新）を完了する |
+| **手動対応待ち・環境注意点** | 1. AI PR レビュー（CI）を有効化する場合、GitHub Secrets に `GEMINI_API_KEY` を登録（ローカル Antigravity PR レビューは API キー不要で全 PR 稼働中）<br>2. GitHub Pages 公開 URL（`https://yamatotakeru.github.io/kmp-engineer-codecheck/`）は有効化＆デプロイ済み（HTTP 200 確認済） |
 
 ---
 
@@ -36,9 +36,9 @@
 | Phase 3 | #11 | 画面回転・Adaptive 2ペイン・マイクロインタラクション | 2.5h | 0.75h | 完了 | [#11](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/11) | [#28](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/28) |
 | Phase 4 | #12 | ViewModel Unit テスト＆ Compose UI テスト | 2.5h | 0.75h | 完了 | [#12](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/12) | [#29](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/29) |
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.5h | 完了 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | [#30](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/30) |
-| Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.0h | 未着手 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | - |
+| Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.75h | 完了 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | [#31](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/31) |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **9.25h** | **進行中** | **#1〜#13完了 / #14〜#15残** | - |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **10.0h** | **進行中** | **#1〜#14完了 / #15残** | - |
 
 ---
 
@@ -230,6 +230,20 @@
   - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #30 レビュー実施。
 - **次回アクション**:
   - Issue #14（`feature/#14-cross-platform-qa`）：Web（Chrome）および iOS Simulator の横断動作確認を実施し、発見した課題を修正する。
+
+### Session 15（2026-12-25 / 実績: 0.75h）
+- **対象 Issue**: [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14)
+- **実施内容**:
+  - **GitHub Pages 有効化＆本番デプロイ確認**: `gh api` で GitHub Pages（`build_type: workflow`）を有効化し、`Deploy Staging` ワークフロー（Run `#51724621291`）が Web デプロイおよび `prodDebug` / `devDebug` APK Artifact 生成まで全ジョブ成功したことを確認。公開 URL（`https://yamatotakeru.github.io/kmp-engineer-codecheck/`）および `composeApp.js` / `styles.css` の HTTP 200 配信を確認。
+  - **iOS QA ＆ 修正**: `iosApp/iosApp.xcodeproj/project.pbxproj` の Debug / Release 設定へ `"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;` を追加し、Xcode の汎用 Simulator 宛先（`generic/platform=iOS Simulator`）ビルドが引数上書きなしで通るよう修正。あわせて `Info.plist`（120Hz ProMotion・iPhone/iPad 回転設定）・`ContentView.swift`（Edge-to-Edge＆テーマ同期）・GitHub Actions `CI`（`build-ios` ジョブでの全6モジュール Unit + Compose UI テスト）の全パスを確認。
+  - **Web（Chrome / WasmJs）QA ＆ UX 改善**: Headless Chrome での `:core:model:wasmJsBrowserTest` 実行パスを確認。初回 Wasm ロード時の白画面チラつきを解消するため、`index.html` / `styles.css` にダークモード対応ローディングスプラッシュ（`#appLoading`）・`theme-color` メタタグ・`overscroll-behavior: none` を追加し、`Main.kt` で `ComposeViewport` マウント直前にスプラッシュを自動除去する構成とした。
+- **検証結果**:
+  - `./gradlew ktlintCheck detekt :composeApp:compileKotlinWasmJs :core:model:wasmJsBrowserTest :composeApp:iosSimulatorArm64Test` — **PASS**
+  - `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build` — **BUILD SUCCEEDED**
+  - GitHub Actions `CI`（`#51723749496`）＆ `Deploy Staging`（`#51724621291`）— **SUCCESS**
+  - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #31 レビュー実施。
+- **次回アクション**:
+  - Issue #15（`feature/#15-final-docs`）：`README.md` の充実（概要・デモ URL・最新安定版バージョン表・Mermaid アーキテクチャ図・ビルド/テスト手順・全30評価項目チェックリスト・AI 活用＆Antigravity PR レビュー実績）、KDoc 総点検、および最終引き継ぎ更新を完了する。
 
 ---
 
