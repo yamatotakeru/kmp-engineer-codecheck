@@ -9,12 +9,12 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-23 17:10 JST |
-| **現在フェーズ** | Phase 3 完了（Issue #8〜#11 完了） → 次は Phase 4: テスト・デプロイ・品質仕上げ（Issue #12〜#14） |
-| **累計実績時間 / 上限** | **8.0h / 32.0h**（残り 24.0h） |
-| **完了済み作業** | Phase 0〜3 完了（PR #16〜#28）：マルチモジュール・Lint/CI・API/DI/テスト基盤・Material3 テーマ＆多言語・検索画面・詳細画面・Adaptive 1/2ペイン List-Detail 統合＆3PF ビルド確認 |
-| **次のアクション（最優先）** | ユーザーによる 3PF（Web / Android / iOS）実機・ブラウザ動作確認後、`feature/#12-viewmodel-and-ui-tests` ブランチで Issue #12（ViewModel Unit テスト＆Compose Multiplatform UI テスト）へ着手する |
-| **手動対応待ち・環境注意点** | 1. AI PR レビュー（CI）を有効化する場合、GitHub Secrets に `GEMINI_API_KEY` を登録（ローカル Antigravity PR レビューは API キー不要で全 PR 稼働中）<br>2. Issue #13 着手時に GitHub リポジトリ設定で GitHub Pages（Source: GitHub Actions）を有効化する必要あり |
+| **最終更新日時** | 2026-12-25 13:05 JST |
+| **現在フェーズ** | Phase 4: テスト・仮デプロイ・3PF検証（Issue #12 完了 → 次は Issue #13） |
+| **累計実績時間 / 上限** | **8.75h / 32.0h**（残り 23.25h） |
+| **完了済み作業** | Phase 0〜3 完了（PR #16〜#28、Android 実機動作確認済）、Issue #12（PR #29：ViewModel Unit テスト＋Compose Multiplatform UI テスト実装＆CI 統合） |
+| **次のアクション（最優先）** | `feature/#13-staging-deploy` ブランチを作成し、Issue #13（GitHub Pages への Web 自動デプロイ＆Android Debug APK Artifact ワークフロー）を実装する |
+| **手動対応待ち・環境注意点** | 1. AI PR レビュー（CI）を有効化する場合、GitHub Secrets に `GEMINI_API_KEY` を登録（ローカル Antigravity PR レビューは API キー不要で全 PR 稼働中）<br>2. Issue #13 マージ後、GitHub リポジトリ Settings > Pages で Source を **GitHub Actions** に設定すると公開 URL が有効化される |
 
 ---
 
@@ -34,11 +34,11 @@
 | Phase 3 | #9 | リポジトリ検索画面・ViewModel・エラー/空状態UI | 2.5h | 0.75h | 完了 | [#9](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/9) | [#26](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/26) |
 | Phase 3 | #10 | リポジトリ詳細画面（オーナーアイコン・言語・各数値） | 2.0h | 0.75h | 完了 | [#10](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/10) | [#27](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/27) |
 | Phase 3 | #11 | 画面回転・Adaptive 2ペイン・マイクロインタラクション | 2.5h | 0.75h | 完了 | [#11](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/11) | [#28](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/28) |
-| Phase 4 | #12 | ViewModel Unit テスト＆ Compose UI テスト | 2.5h | 0.0h | 未着手 | [#12](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/12) | - |
+| Phase 4 | #12 | ViewModel Unit テスト＆ Compose UI テスト | 2.5h | 0.75h | 完了 | [#12](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/12) | [#29](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/29) |
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.0h | 未着手 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | - |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.0h | 未着手 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | - |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **8.0h** | **進行中** | **#1〜#11完了 / #12〜#15残** | - |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **8.75h** | **進行中** | **#1〜#12完了 / #13〜#15残** | - |
 
 ---
 
@@ -203,6 +203,20 @@
   - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #28 レビュー実施。
 - **次回アクション**:
   - ユーザーによる Android / iOS / Web 実機・ブラウザ動作確認後、Phase 4（Issue #12：ViewModel Unit テスト＆Compose Multiplatform UI テスト）へ着手する。
+
+### Session 13（2026-12-25 / 実績: 0.75h）
+- **対象 Issue**: [#12](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/12)
+- **実施内容**:
+  - ユーザーによる Android 実機での正常動作確認を完了。
+  - `:feature:search` に `SearchViewModelTest`（初期状態、空白クエリ抑止、Turbine による Loading→Success/Empty/Error 遷移、リトライ時のクエリ同期、世代カウンタによる競合状態/Stale レスポンス防止、クリア時キャンセル）を実装。
+  - `:feature:detail` に `DetailViewModelTest`（即時表示＋`subscribers_count` 補完、通信中/取得済みの重複リクエスト抑止、エラー保持＆再試行、高速切替時の Stale 防止、空オーナー抑止、`Int.formatWithCommas()` 境界値テスト）を実装。
+  - `:composeApp`（`iosTest`）に Compose Multiplatform UI テスト `ComposeUiFlowTest`（`androidx.compose.ui.test.v2.runComposeUiTest`：1ペイン検索→詳細必須7項目表示→戻る復帰、2ペイン同時表示＆DEVバッジ＆テーマ切替、検索エラー＆詳細フォールバック再試行）を実装し、`StatusPlaceholder` のアクションボタンへ `testTag("status_placeholder_action")` を付与。
+  - `.github/workflows/ci.yml` の `build-ios` ジョブに `:feature:search:iosSimulatorArm64Test :feature:detail:iosSimulatorArm64Test :composeApp:iosSimulatorArm64Test` を追加し、CI 上で ViewModel Unit テスト＋Compose UI テストを自動実行する構成とした。
+- **検証結果**:
+  - `./gradlew ktlintCheck detekt testAndroidHostTest :core:model:iosSimulatorArm64Test :core:network:iosSimulatorArm64Test :core:data:iosSimulatorArm64Test :feature:search:iosSimulatorArm64Test :feature:detail:iosSimulatorArm64Test :composeApp:iosSimulatorArm64Test` — **PASS**
+  - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #29 レビュー実施。
+- **次回アクション**:
+  - Issue #13（`feature/#13-staging-deploy`）：GitHub Pages への Web（`wasmJs`）仮デプロイおよび Android Debug APK Artifact 配布の GitHub Actions ワークフローを構築する。
 
 ---
 
