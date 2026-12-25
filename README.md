@@ -33,17 +33,17 @@ Clean Architecture と **Unidirectional Data Flow (UDF)** に基づき、責務�
 
 ```mermaid
 flowchart TD
-    androidApp[":androidApp\n(Android Application / dev & prod Flavors)"]
-    iosApp["iosApp\n(SwiftUI Host / Xcode Project)"]
-    composeApp[":composeApp\n(CMP Root / Adaptive List-Detail / DI Init / Web WasmJs)"]
+    androidApp[":androidApp<br/>(Android Application / dev & prod Flavors)"]
+    iosApp["iosApp<br/>(SwiftUI Host / Xcode Project)"]
+    composeApp[":composeApp<br/>(CMP Root / Adaptive List-Detail / DI Init / Web WasmJs)"]
 
-    search[":feature:search\n(SearchViewModel / SearchScreen)"]
-    detail[":feature:detail\n(DetailViewModel / DetailScreen / Coil 3)"]
+    search[":feature:search<br/>(SearchViewModel / SearchScreen)"]
+    detail[":feature:detail<br/>(DetailViewModel / DetailScreen / Coil 3)"]
 
-    data[":core:data\n(GitHubRepoRepository / Mapper)"]
-    design[":core:designsystem\n(Material 3 Theme / Strings EN+JA / Components)"]
-    network[":core:network\n(Ktor Client / BuildKonfig / ErrorMapper)"]
-    model[":core:model\n(GitHubRepository / SearchResult / AppError)"]
+    data[":core:data<br/>(GitHubRepoRepository / Mapper)"]
+    design[":core:designsystem<br/>(Material 3 Theme / Strings EN+JA / Components)"]
+    network[":core:network<br/>(Ktor Client / BuildKonfig / ErrorMapper)"]
+    model[":core:model<br/>(GitHubRepository / SearchResult / AppError)"]
 
     androidApp --> composeApp
     iosApp --> composeApp
@@ -139,7 +139,7 @@ GitHub REST API は未認証でも動作します（60 req/h）が、検証時�
 github.token=ghp_xxxxxxxxxxxxxxxxxxxx
 ```
 
-> **セキュリティ配慮**: Web 公開バンドル（`wasmJs`）へシークレットが埋め込まれないよう、`supportsEmbeddedApiToken`（`expect/actual`）により `wasmJs` では `Authorization` ヘッダ付与を無効化しています。また、Coil 3 画像取得用 `HttpClient` は GitHub API 用 `HttpClient` と分離しており、外部画像ホストへのトークン漏洩と Web CORS プリフライトを防止しています。
+> **セキュリティ配慮**: `supportsEmbeddedApiToken`（`wasmJs` では `false`）によりブラウザ通信からの `Authorization` ヘッダ送信を無効化しており、GitHub Actions の `deploy.yml` では `GITHUB_TOKEN` を渡さずにビルドすることで公開 Web バンドルへトークンを含めない運用としています（ローカル環境で公開用 `wasmJsBrowserDistribution` をビルドする際は、`GITHUB_TOKEN` および `local.properties` の `github.token` を未設定にしてください）。また、Coil 3 画像取得用 `HttpClient` は GitHub API 用 `HttpClient` と分離しており、外部画像ホストへのトークン漏洩と Web CORS プリフライトを防止しています。
 
 ### 各プラットフォームの実行コマンド
 
@@ -229,7 +229,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator 
    - 実際に以下の実務レベルの不具合をマージ前に事前検出し解消しています：
      - **PR #22**: `wasmJs` の Ktor `Js` エンジンがオフライン／CORS 失敗時に `Exception` ではなく `kotlin.Error("Fail to fetch")` を送出するクラッシュ、および `HttpClient(engine)` の `manageEngine = false` エンジンリーク。
      - **PR #23**: Kotlin/Native の ObjC エクスポート規則により `initKoinIos` が Swift 側で `doInitKoinIos` に変換されるビルドエラー。
-     - **PR #25**: `ShimmerEffect` の毎フレーム再コンポジション負荷を Draw フェーズ描画（`drawWithCache`）へ改善。
+     - **PR #25**: `ShimmerEffect` の毎フレーム再コンポジション負荷を Draw フェーズ描画（`drawBehind`）へ改善。
      - **PR #28**: Compact 戻る遷移時の `LazyListState` スクロール位置リセット・詳細画面の空プレースホルダフラッシュ、および iOS セーフエリアのテーマ色不整合。
      - **PR #31**: Web `index.html` の `defer` 欠落・DOM Ready レースコンディション（`ComposeViewport` のアトミックな子要素クリア仕様を活用した構成へ改善）。
 2. **別環境・第三者でも即座に把握・引き継ぎ可能なドキュメンテーション設計**

@@ -223,7 +223,7 @@
 - **実施内容**:
   - `.github/workflows/deploy.yml` を作成し、`main` への push および `workflow_dispatch` で以下を自動実行する仮デプロイ環境を構築：
     1. `build-web` → `deploy-pages`: `:composeApp:wasmJsBrowserDistribution` をビルドし、`.nojekyll` を配置のうえ `actions/upload-pages-artifact@v3` + `actions/deploy-pages@v4` で GitHub Pages へ自動公開。
-    2. `build-android-apk`: `:androidApp:assembleProdDebug` および `:androidApp:assembleDevDebug -Pbuildkonfig.flavor=dev` をビルドし、`android-debug-apks`（30日保持）として GitHub Actions Artifact へ公開。
+    2. `build-android-apk`: `:androidApp:assembleProdDebug` および `:androidApp:assembleDevDebug -Pbuildkonfig.flavor=dev` をビルドし、`android-debug-apk-prod` / `android-debug-apk-dev`（各30日保持・レビュー反映で flavor 別分離）として GitHub Actions Artifact へ公開。
   - ジョブ単位の最小権限（`deploy-pages` のみに `pages: write`, `id-token: write` を付与）および `timeout-minutes`・`concurrency` 保護を設定。
 - **検証結果**:
   - ローカルの `wasmJsBrowserDistribution` 出力構成（相対パス参照の `index.html` / `composeApp.js` / `composeResources`）および Android `prodDebug` / `devDebug` APK 出力パスを検証済み。

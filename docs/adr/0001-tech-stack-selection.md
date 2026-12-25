@@ -75,7 +75,7 @@
   - **除外した理由**: 独自の概念（Presenter/Ui/Screen）が必要になり、標準の ViewModel + StateFlow 構成に比べ第三者レビュアーへの説明コストが上がるため。
 - **競合候補③**: **Jetpack Navigation 3**
   - **候補に挙がった理由**: Adaptive / Scene（List-Detail 2ペイン等）との親和性が高い最新世代ライブラリ。
-  - **除外した理由**: Android / iOS / WasmJs 3プラットフォームすべてでの最新安定版対応リスクを避けるため、第一候補は `navigation-compose` とする（※Issue #1 構築時に3PF安定版対応が確認できれば再評価可）。
+  - **除外した理由**: Android / iOS / WasmJs 3プラットフォームすべてでの最新安定版対応リスクを避けるため不採用とした（当初は `navigation-compose` を第一候補として選定し、その後 Issue #11 にてより軽量な `BoxWithConstraints` + `AnimatedContent` 構成へ見直した）。
 
 ---
 
