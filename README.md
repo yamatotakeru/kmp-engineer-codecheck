@@ -189,7 +189,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator 
 |---:|---|---|---|---|
 | 1 | README の充実 | ドキュメンテーション | 高 | 本 README（概要・デモ URL・Mermaid 図・手順・ADR・全30項目対応表・AI 活用記録） |
 | 2 | 適切なコメント | ドキュメンテーション | 高 | 全モジュールの公開クラス・インターフェース・設計意図（`watchers_count` 仕様等）に KDoc 記載 |
-| 3 | GitHub の PR 機能等の利用 | Git | 中 | 全 15 Issue（#1〜#15）・ラベル・マイルストーン・全 PR（#16〜#32）による Issue 駆動開発 |
+| 3 | GitHub の PR 機能等の利用 | Git | 中 | 全 16 Issue（#1〜#15, #33）・ラベル・マイルストーン・全 PR（#16〜#34）による Issue 駆動開発 |
 | 4 | 適切な gitignore の設定 | Git | 高 | [`.gitignore`](.gitignore) に Gradle / Android / Xcode / Kotlin-JS-Wasm / `local.properties` / IDE 除外設定 |
 | 5 | 適切なコミット粒度 | Git | 高 | 論理変更単位での分割コミット + Conventional Commits (`feat:`, `fix:`, `test:`, `ci:`, `docs:`) |
 | 6 | 適切なブランチ運用 | Git | 高 | `feature/#<issue>-<slug>` 運用、PR レビュー＆CI 確認後のマージ＆ブランチ削除 |
@@ -222,10 +222,10 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator 
 
 ## 6. アピールポイント・AI 活用の工夫
 
-本プロジェクトでは、AI（Google Antigravity / Android Studio AI エージェント）を単なるコード補完ではなく、**計画・設計・実装・独立コードレビュー・検証・引き継ぎまで一貫する開発パートナー**として活用し、上限 32.0 時間に対して **実作業 10.5 時間** で全 30 項目を完遂しました。
+本プロジェクトでは、AI（Google Antigravity / Android Studio AI エージェント）を単なるコード補完ではなく、**計画・設計・実装・独立コードレビュー・検証・引き継ぎまで一貫する開発パートナー**として活用し、上限 32.0 時間に対して **実作業 10.75 時間** で全 30 項目を完遂しました。
 
 1. **再利用可能なローカル Antigravity PR レビュースキル（[`.agents/skills/pr-review/SKILL.md`](.agents/skills/pr-review/SKILL.md)）と実バグ検出実績**
-   - 実装担当エージェント自身のバイアスを排除するため、**全機能 PR（#22〜#32）で独立コンテキストの read-only Reviewer サブエージェントを起動**し、`[Critical]` / `[Major]` ゲート付きレビューを実行・`gh pr comment` で GitHub PR に証跡を記録してからマージしました。
+   - 実装担当エージェント自身のバイアスを排除するため、**全機能 PR（#22〜#34）で独立コンテキストの read-only Reviewer サブエージェントを起動**し、`[Critical]` / `[Major]` ゲート付きレビューを実行・`gh pr comment` で GitHub PR に証跡を記録してからマージしました。
    - 実際に以下の実務レベルの不具合をマージ前に事前検出し解消しています：
      - **PR #22**: `wasmJs` の Ktor `Js` エンジンがオフライン／CORS 失敗時に `Exception` ではなく `kotlin.Error("Fail to fetch")` を送出するクラッシュ、および `HttpClient(engine)` の `manageEngine = false` エンジンリーク。
      - **PR #23**: Kotlin/Native の ObjC エクスポート規則により `initKoinIos` が Swift 側で `doInitKoinIos` に変換されるビルドエラー。
