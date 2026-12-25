@@ -1,0 +1,102 @@
+name: Deploy Staging (Web GitHub Pages & Android APK)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-web:
+    name: Build Web (WasmJs Distribution)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build WasmJs production distribution
+        run: ./gradlew :composeApp:wasmJsBrowserDistribution --stacktrace
+
+      - name: Add .nojekyll to prevent Jekyll processing on GitHub Pages
+        run: touch composeApp/build/dist/wasmJs/productionExecutable/.nojekyll
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: composeApp/build/dist/wasmJs/productionExecutable
+
+  deploy-pages:
+    name: Deploy Web to GitHub Pages
+    needs: build-web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  build-android-apk:
+    name: Build & Upload Android Debug APKs (prod & dev)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble prodDebug and devDebug APKs
+        run: |
+          ./gradlew :androidApp:assembleProdDebug --stacktrace
+          ./gradlew :androidApp:assembleDevDebug -Pbuildkonfig.flavor=dev --stacktrace
+
+      - name: Upload Android Debug APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apks
+          path: |
+            androidApp/build/outputs/apk/prod/debug/androidApp-prod-debug.apk
+            androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk
+          if-no-files-found: error
+          retention-days: 30
