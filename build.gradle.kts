@@ -47,6 +47,8 @@ subprojects {
                     "src/wasmJsMain/kotlin",
                     "src/main/kotlin",
                     "src/commonTest/kotlin",
+                    "src/iosTest/kotlin",
+                    "src/wasmJsTest/kotlin",
                     "src/test/kotlin",
                 ),
             )

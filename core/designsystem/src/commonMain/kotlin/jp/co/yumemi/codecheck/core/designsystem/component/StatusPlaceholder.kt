@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
@@ -33,6 +34,7 @@ fun StatusPlaceholder(
     iconTint: Color = MaterialTheme.colorScheme.primary,
     actionLabel: String? = null,
     onActionClick: (() -> Unit)? = null,
+    actionTestTag: String = "status_placeholder_action",
 ) {
     Column(
         modifier =
@@ -71,7 +73,10 @@ fun StatusPlaceholder(
         )
         if (actionLabel != null && onActionClick != null) {
             Spacer(modifier = Modifier.height(20.dp))
-            FilledTonalButton(onClick = onActionClick) {
+            FilledTonalButton(
+                onClick = onActionClick,
+                modifier = Modifier.testTag(actionTestTag),
+            ) {
                 Text(text = actionLabel)
             }
         }
