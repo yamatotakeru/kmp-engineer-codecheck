@@ -8,10 +8,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   build-web:
     name: Build Web (WasmJs Distribution)
@@ -21,6 +17,9 @@ jobs:
       contents: read
       pages: read
     steps:
+      - name: Setup GitHub Pages (fail fast if Pages is not enabled)
+        uses: actions/configure-pages@v5
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -39,9 +38,6 @@ jobs:
       - name: Add .nojekyll to prevent Jekyll processing on GitHub Pages
         run: touch composeApp/build/dist/wasmJs/productionExecutable/.nojekyll
 
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v5
-
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -52,6 +48,9 @@ jobs:
     needs: build-web
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
@@ -91,12 +90,18 @@ jobs:
           ./gradlew :androidApp:assembleProdDebug --stacktrace
           ./gradlew :androidApp:assembleDevDebug -Pbuildkonfig.flavor=dev --stacktrace
 
-      - name: Upload Android Debug APK Artifacts
+      - name: Upload Android prodDebug APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: android-debug-apks
-          path: |
-            androidApp/build/outputs/apk/prod/debug/androidApp-prod-debug.apk
-            androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk
+          name: android-debug-apk-prod
+          path: androidApp/build/outputs/apk/prod/debug/androidApp-prod-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Android devDebug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apk-dev
+          path: androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk
           if-no-files-found: error
           retention-days: 30
