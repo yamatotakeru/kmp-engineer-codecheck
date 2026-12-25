@@ -11,6 +11,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -23,10 +24,11 @@ import kotlin.test.assertIs
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchViewModelTest {
-    private val testDispatcher = StandardTestDispatcher()
+    private lateinit var testDispatcher: TestDispatcher
 
     @BeforeTest
     fun setUp() {
+        testDispatcher = StandardTestDispatcher()
         Dispatchers.setMain(testDispatcher)
     }
 
@@ -45,16 +47,37 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun onSearch_withBlankQuery_doesNotCallRepositoryAndResetsToInitial() =
+    fun onSearch_withBlankQuery_cancelsInFlightSearchAndResetsSubmittedStateToInitial() =
         runTest(testDispatcher) {
-            val fakeRepository = FakeGitHubRepoRepository()
+            val pendingDeferred = CompletableDeferred<AppResult<SearchResult>>()
+            val fakeRepository =
+                FakeGitHubRepoRepository(
+                    searchHandler = { pendingDeferred.await() },
+                )
             val viewModel = SearchViewModel(fakeRepository)
+
+            // 先に通信中（Loading）状態を作ってから空白検索でリセットされることを検証
+            viewModel.onQueryChange("kotlin")
+            viewModel.onSearch()
+            testScheduler.runCurrent()
+            assertEquals("kotlin", viewModel.uiState.value.submittedQuery)
+            assertEquals(SearchContent.Loading, viewModel.uiState.value.content)
 
             viewModel.onQueryChange("   ")
             viewModel.onSearch()
+
+            pendingDeferred.complete(
+                AppResult.Success(
+                    SearchResult(
+                        totalCount = 1,
+                        incompleteResults = false,
+                        items = listOf(createSampleRepository(id = 1L, name = "kotlin")),
+                    ),
+                ),
+            )
             advanceUntilIdle()
 
-            assertEquals(emptyList(), fakeRepository.searchedQueries)
+            assertEquals(listOf("kotlin"), fakeRepository.searchedQueries)
             assertEquals("", viewModel.uiState.value.submittedQuery)
             assertEquals(SearchContent.Initial, viewModel.uiState.value.content)
         }
@@ -166,7 +189,42 @@ class SearchViewModelTest {
         }
 
     @Test
-    fun onSearch_rapidSecondSearch_ignoresStaleFirstResponse() =
+    fun onRetry_whenSubmittedQueryIsBlank_fallsBackToTrimmedQueryOrNoOpsIfBlank() =
+        runTest(testDispatcher) {
+            val repo = createSampleRepository(id = 4L, name = "kotlin")
+            val fakeRepository =
+                FakeGitHubRepoRepository(
+                    searchHandler = {
+                        AppResult.Success(
+                            SearchResult(
+                                totalCount = 1,
+                                incompleteResults = false,
+                                items = listOf(repo),
+                            ),
+                        )
+                    },
+                )
+            val viewModel = SearchViewModel(fakeRepository)
+
+            // 両方ブランクのときは API を呼ばず初期状態のまま
+            viewModel.onQueryChange("   ")
+            viewModel.onRetry()
+            advanceUntilIdle()
+            assertEquals(emptyList(), fakeRepository.searchedQueries)
+            assertEquals(SearchContent.Initial, viewModel.uiState.value.content)
+
+            // submittedQuery が空でも query に値があればトリムして検索する
+            viewModel.onQueryChange("  kotlin  ")
+            viewModel.onRetry()
+            advanceUntilIdle()
+            assertEquals(listOf("kotlin"), fakeRepository.searchedQueries)
+            assertEquals("kotlin", viewModel.uiState.value.query)
+            assertEquals("kotlin", viewModel.uiState.value.submittedQuery)
+            assertIs<SearchContent.Success>(viewModel.uiState.value.content)
+        }
+
+    @Test
+    fun onSearch_rapidSecondSearch_ignoresStaleFirstResponseWhileLoadingAndAfterSuccess() =
         runTest(testDispatcher) {
             val firstDeferred = CompletableDeferred<AppResult<SearchResult>>()
             val secondDeferred = CompletableDeferred<AppResult<SearchResult>>()
@@ -188,19 +246,21 @@ class SearchViewModelTest {
             viewModel.onQueryChange("second")
             viewModel.onSearch()
             testScheduler.runCurrent()
+            assertEquals(listOf("first", "second"), fakeRepository.searchedQueries)
 
-            // 先に完了する新しい検索
-            secondDeferred.complete(
-                AppResult.Success(
-                    SearchResult(totalCount = 1, incompleteResults = false, items = listOf(secondRepo)),
-                ),
-            )
-            advanceUntilIdle()
-
-            // 遅延到着した古い検索結果（キャンセル済み・世代不一致）は無視される
+            // 2件目がまだ Loading の間に1件目が完了しても状態を上書きしない
             firstDeferred.complete(
                 AppResult.Success(
                     SearchResult(totalCount = 1, incompleteResults = false, items = listOf(firstRepo)),
+                ),
+            )
+            testScheduler.runCurrent()
+            assertEquals(SearchContent.Loading, viewModel.uiState.value.content)
+
+            // 2件目の完了で正しく最新結果へ遷移する
+            secondDeferred.complete(
+                AppResult.Success(
+                    SearchResult(totalCount = 1, incompleteResults = false, items = listOf(secondRepo)),
                 ),
             )
             advanceUntilIdle()

@@ -34,6 +34,7 @@ fun StatusPlaceholder(
     iconTint: Color = MaterialTheme.colorScheme.primary,
     actionLabel: String? = null,
     onActionClick: (() -> Unit)? = null,
+    actionTestTag: String = "status_placeholder_action",
 ) {
     Column(
         modifier =
@@ -74,7 +75,7 @@ fun StatusPlaceholder(
             Spacer(modifier = Modifier.height(20.dp))
             FilledTonalButton(
                 onClick = onActionClick,
-                modifier = Modifier.testTag("status_placeholder_action"),
+                modifier = Modifier.testTag(actionTestTag),
             ) {
                 Text(text = actionLabel)
             }

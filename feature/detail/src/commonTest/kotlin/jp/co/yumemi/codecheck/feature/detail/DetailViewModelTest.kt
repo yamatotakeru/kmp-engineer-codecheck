@@ -11,6 +11,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -25,10 +26,11 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DetailViewModelTest {
-    private val testDispatcher = StandardTestDispatcher()
+    private lateinit var testDispatcher: TestDispatcher
 
     @BeforeTest
     fun setUp() {
+        testDispatcher = StandardTestDispatcher()
         Dispatchers.setMain(testDispatcher)
     }
 
@@ -95,6 +97,39 @@ class DetailViewModelTest {
         }
 
     @Test
+    fun selectRepository_whenSameRepoSelectedInErrorState_allowsRefetchAndRecovers() =
+        runTest(testDispatcher) {
+            var shouldFail = true
+            val searchItem = createSampleRepository(id = 7L, name = "coroutines", watchersCount = 13_000)
+            val detailedItem = searchItem.copy(watchersCount = 340)
+            val fakeRepository =
+                FakeGitHubRepoRepository(
+                    detailHandler = { _, _ ->
+                        if (shouldFail) {
+                            AppResult.Failure(AppError.Timeout)
+                        } else {
+                            AppResult.Success(detailedItem)
+                        }
+                    },
+                )
+            val viewModel = DetailViewModel(fakeRepository)
+
+            viewModel.selectRepository(searchItem)
+            advanceUntilIdle()
+            assertEquals(AppError.Timeout, viewModel.uiState.value.refreshError)
+
+            // エラー状態から同一リポジトリを再選択した場合は再取得を許可する
+            shouldFail = false
+            viewModel.selectRepository(searchItem)
+            advanceUntilIdle()
+
+            assertEquals(2, fakeRepository.detailRequests.size)
+            assertEquals(detailedItem, viewModel.uiState.value.repository)
+            assertFalse(viewModel.uiState.value.isRefreshingDetail)
+            assertNull(viewModel.uiState.value.refreshError)
+        }
+
+    @Test
     fun selectRepository_failureRetainsSearchItemAndAllowsRetry() =
         runTest(testDispatcher) {
             var shouldFail = true
@@ -130,7 +165,7 @@ class DetailViewModelTest {
         }
 
     @Test
-    fun retryRefresh_whileAlreadyRefreshing_ignoresDuplicateCall() =
+    fun retryRefresh_whenUnselectedOrAlreadyRefreshing_ignoresCall() =
         runTest(testDispatcher) {
             val deferred = CompletableDeferred<AppResult<GitHubRepository>>()
             val searchItem = createSampleRepository(id = 3L, name = "compose", watchersCount = 10_000)
@@ -140,15 +175,28 @@ class DetailViewModelTest {
                 )
             val viewModel = DetailViewModel(fakeRepository)
 
+            // 未選択時はノーオペレーション
+            viewModel.retryRefresh()
+            advanceUntilIdle()
+            assertEquals(emptyList(), fakeRepository.detailRequests)
+
+            // 通信中の再試行連打は無視される
             viewModel.selectRepository(searchItem)
             testScheduler.runCurrent()
-
             viewModel.retryRefresh()
             testScheduler.runCurrent()
             assertEquals(1, fakeRepository.detailRequests.size)
 
             deferred.complete(AppResult.Success(searchItem.copy(watchersCount = 500)))
             advanceUntilIdle()
+
+            assertEquals(
+                500,
+                viewModel.uiState.value.repository
+                    ?.watchersCount,
+            )
+            assertFalse(viewModel.uiState.value.isRefreshingDetail)
+            assertNull(viewModel.uiState.value.refreshError)
         }
 
     @Test
@@ -172,12 +220,16 @@ class DetailViewModelTest {
 
             viewModel.selectRepository(repoB)
             testScheduler.runCurrent()
+            assertEquals(2, fakeRepository.detailRequests.size)
+
+            // repoB がまだ取得中の間に古い repoA のレスポンスが到着しても無視される
+            firstDeferred.complete(AppResult.Success(repoA.copy(watchersCount = 999)))
+            testScheduler.runCurrent()
+            assertEquals(repoB, viewModel.uiState.value.repository)
+            assertTrue(viewModel.uiState.value.isRefreshingDetail)
 
             val detailedB = repoB.copy(watchersCount = 42)
             secondDeferred.complete(AppResult.Success(detailedB))
-            advanceUntilIdle()
-
-            firstDeferred.complete(AppResult.Success(repoA.copy(watchersCount = 999)))
             advanceUntilIdle()
 
             assertEquals(detailedB, viewModel.uiState.value.repository)
@@ -185,20 +237,26 @@ class DetailViewModelTest {
         }
 
     @Test
-    fun selectRepository_withBlankOwner_skipsDetailApiCall() =
+    fun selectRepository_withBlankOwnerOrName_skipsDetailApiCall() =
         runTest(testDispatcher) {
-            val repoWithoutOwner =
-                createSampleRepository(id = 99L, name = "orphan", watchersCount = 10)
-                    .copy(ownerName = "")
             val fakeRepository = FakeGitHubRepoRepository()
             val viewModel = DetailViewModel(fakeRepository)
 
+            val repoWithoutOwner =
+                createSampleRepository(id = 99L, name = "orphan", watchersCount = 10)
+                    .copy(ownerName = "")
             viewModel.selectRepository(repoWithoutOwner)
             advanceUntilIdle()
-
             assertEquals(repoWithoutOwner, viewModel.uiState.value.repository)
             assertFalse(viewModel.uiState.value.isRefreshingDetail)
-            assertNull(viewModel.uiState.value.refreshError)
+            assertEquals(emptyList(), fakeRepository.detailRequests)
+
+            val repoWithoutName =
+                createSampleRepository(id = 100L, name = "", watchersCount = 10)
+            viewModel.selectRepository(repoWithoutName)
+            advanceUntilIdle()
+            assertEquals(repoWithoutName, viewModel.uiState.value.repository)
+            assertFalse(viewModel.uiState.value.isRefreshingDetail)
             assertEquals(emptyList(), fakeRepository.detailRequests)
         }
 

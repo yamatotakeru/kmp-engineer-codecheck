@@ -17,6 +17,7 @@ jobs:
   lint:
     name: Lint & Format (ktlint + detekt)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -36,6 +37,7 @@ jobs:
   build-and-test:
     name: Build & Unit Test (Android + Web WasmJs)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -69,6 +71,7 @@ jobs:
   build-ios:
     name: Build & Test iOS (Simulator Arm64)
     runs-on: macos-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
