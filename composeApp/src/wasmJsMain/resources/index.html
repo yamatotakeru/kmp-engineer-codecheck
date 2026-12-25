@@ -3,17 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8FAFC">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F172A">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F9FD">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F141B">
     <title>GitHub Repository Search - KMP</title>
     <link rel="stylesheet" href="styles.css">
-    <script type="application/javascript" src="composeApp.js"></script>
+    <script type="application/javascript" defer src="composeApp.js"></script>
 </head>
 <body>
-    <div id="appLoading" class="app-loading" role="status" aria-live="polite">
-        <div class="app-spinner" aria-hidden="true"></div>
-        <p class="app-loading-text">Loading GitHub Repo Search…</p>
+    <div id="composeApplication">
+        <div id="appLoading" class="app-loading" role="status" aria-live="polite">
+            <div class="app-spinner" aria-hidden="true"></div>
+            <p class="app-loading-text">Loading GitHub Repo Search…</p>
+            <noscript>
+                <p class="app-loading-text">JavaScript and WebAssembly are required to run this app.</p>
+            </noscript>
+        </div>
     </div>
-    <div id="composeApplication"></div>
 </body>
 </html>

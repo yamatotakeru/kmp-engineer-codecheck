@@ -236,7 +236,7 @@
 - **実施内容**:
   - **GitHub Pages 有効化＆本番デプロイ確認**: `gh api` で GitHub Pages（`build_type: workflow`）を有効化し、`Deploy Staging` ワークフロー（Run `#51724621291`）が Web デプロイおよび `prodDebug` / `devDebug` APK Artifact 生成まで全ジョブ成功したことを確認。公開 URL（`https://yamatotakeru.github.io/kmp-engineer-codecheck/`）および `composeApp.js` / `styles.css` の HTTP 200 配信を確認。
   - **iOS QA ＆ 修正**: `iosApp/iosApp.xcodeproj/project.pbxproj` の Debug / Release 設定へ `"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;` を追加し、Xcode の汎用 Simulator 宛先（`generic/platform=iOS Simulator`）ビルドが引数上書きなしで通るよう修正。あわせて `Info.plist`（120Hz ProMotion・iPhone/iPad 回転設定）・`ContentView.swift`（Edge-to-Edge＆テーマ同期）・GitHub Actions `CI`（`build-ios` ジョブでの全6モジュール Unit + Compose UI テスト）の全パスを確認。
-  - **Web（Chrome / WasmJs）QA ＆ UX 改善**: Headless Chrome での `:core:model:wasmJsBrowserTest` 実行パスを確認。初回 Wasm ロード時の白画面チラつきを解消するため、`index.html` / `styles.css` にダークモード対応ローディングスプラッシュ（`#appLoading`）・`theme-color` メタタグ・`overscroll-behavior: none` を追加し、`Main.kt` で `ComposeViewport` マウント直前にスプラッシュを自動除去する構成とした。
+  - **Web（Chrome / WasmJs）QA ＆ UX 改善**: Headless Chrome での `:core:model:wasmJsBrowserTest` 実行パスを確認。初回 Wasm ロード時の白画面チラつきを解消するため、`index.html` に `defer` スクリプト読込・`<div id="composeApplication">` 内スプラッシュ（`ComposeViewport` の `onSkikoReady` 完了時に自動置換）・`<noscript>`・`theme-color` メタタグを追加し、`styles.css` へ DesignSystem（`Color.kt`）準拠のライト/ダーク配色・`prefers-reduced-motion` 対応・`overscroll-behavior: none` を設定。
 - **検証結果**:
   - `./gradlew ktlintCheck detekt :composeApp:compileKotlinWasmJs :core:model:wasmJsBrowserTest :composeApp:iosSimulatorArm64Test` — **PASS**
   - `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build` — **BUILD SUCCEEDED**
