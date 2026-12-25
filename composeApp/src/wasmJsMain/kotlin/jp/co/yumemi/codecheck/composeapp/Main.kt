@@ -6,6 +6,9 @@ import jp.co.yumemi.codecheck.composeapp.di.initKoin
 
 /**
  * Web（Kotlin/Wasm）プラットフォームのエントリポイント。
+ *
+ * `ComposeViewport` が `onDomReady`・`onSkikoReady` 完了時に `#composeApplication` 内の
+ * 初期スプラッシュ（`#appLoading`）を自動的にクリアして共通 UI をマウントする。
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
