@@ -65,7 +65,8 @@
 ---
 
 ### 6. Navigation・状態管理
-- **採用**: **AndroidX Multiplatform ViewModel (`lifecycle-viewmodel-compose`) ＋ `navigation-compose` ＋ `WindowSizeClass`（Adaptive List-Detail）**
+- **採用**: **AndroidX Multiplatform ViewModel (`lifecycle-viewmodel-compose`) ＋ `BoxWithConstraints` / `AnimatedContent` / `PlatformBackHandler` による Adaptive List-Detail**（当初候補の `navigation-compose` は Issue #11 実装時に見直し・軽量化）
+  - **Issue #11 での設計更新理由**: 本アプリは「検索一覧 ⇄ リポジトリ詳細」の 2 画面構成であり、画面幅 `840.dp` を境界に 1 ペインと 2 ペインをシームレスに行き来する要件がある。`navigation-compose` の単一ペイン `NavHost` を介すよりも、ルートスコープの共有 ViewModel（`SearchViewModel` / `DetailViewModel`）＋ホイストした `LazyListState`＋`BoxWithConstraints`＋`AnimatedContent`＋`expect/actual PlatformBackHandler`（Android システムバック・Web `Escape` キー）で構成する方が、画面回転・ブラウザリサイズ時のスクロール位置および状態保持が確実であり、かつ未使用依存除去により APK / iOS Framework / `wasmJs` バンドルサイズも削減できる。
 - **競合候補①**: **Voyager** / **Decompose**
   - **候補に挙がった理由**: CMP 黎明期からの定番。特に Decompose はマルチプラットフォームのライフサイクル・状態保持が堅牢。
   - **除外した理由**: JetBrains 公式の ViewModel / Navigation Compose が安定化し、Android 開発者にとって学習コスト最小の標準構成になったため。Decompose は2画面規模の本アプリにはボイラープレート過多。
