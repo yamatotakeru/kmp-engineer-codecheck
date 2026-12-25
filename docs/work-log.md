@@ -12,7 +12,7 @@
 | **最終更新日時** | 2026-12-25 15:35 JST |
 | **現在フェーズ** | **全フェーズ完了（Phase 0〜5 / Issue #1〜#15 ＋ 改善 Issue #33 全完了）** |
 | **累計実績時間 / 上限** | **10.75h / 32.0h**（残りバッファ 21.25h） |
-| **完了済み作業** | 全 15 Issue ＋ CI 改善 Issue #33 完了（PR #16〜#34）：マルチモジュール・Lint/CI・API/DI/テスト基盤・Material3 テーマ＆多言語・検索/詳細/Adaptive List-Detail・Unit/UI テスト・GitHub Pages 公開・3PF QA・README/KDoc/ADR・CI concurrency ＆マージゲート改善 |
+| **完了済み作業** | 全 15 Issue ＋ CI 改善 Issue #33 完了（PR #16〜#32, #34）：マルチモジュール・Lint/CI・API/DI/テスト基盤・Material3 テーマ＆多言語・検索/詳細/Adaptive List-Detail・Unit/UI テスト・GitHub Pages 公開・3PF QA・README/KDoc/ADR・CI concurrency ＆マージゲート改善 |
 | **次のアクション（最優先）** | 提出準備完了（必要に応じて GitHub Secrets へ `GEMINI_API_KEY` を設定すれば CI 上の自動 AI PR レビューも稼働可能） |
 | **手動対応待ち・環境注意点** | 1. ライブ Web デモ：`https://yamatotakeru.github.io/kmp-engineer-codecheck/`（GitHub Pages 公開済み）<br>2. Android Debug APK：`Deploy Staging` ワークフローの Artifact (`android-debug-apk-prod` / `android-debug-apk-dev`) から取得可能 |
 
