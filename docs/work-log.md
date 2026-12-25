@@ -9,12 +9,12 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-25 13:05 JST |
-| **現在フェーズ** | Phase 4: テスト・仮デプロイ・3PF検証（Issue #12 完了 → 次は Issue #13） |
-| **累計実績時間 / 上限** | **8.75h / 32.0h**（残り 23.25h） |
-| **完了済み作業** | Phase 0〜3 完了（PR #16〜#28、Android 実機動作確認済）、Issue #12（PR #29：ViewModel Unit テスト＋Compose Multiplatform UI テスト実装＆CI 統合） |
-| **次のアクション（最優先）** | `feature/#13-staging-deploy` ブランチを作成し、Issue #13（GitHub Pages への Web 自動デプロイ＆Android Debug APK Artifact ワークフロー）を実装する |
-| **手動対応待ち・環境注意点** | 1. AI PR レビュー（CI）を有効化する場合、GitHub Secrets に `GEMINI_API_KEY` を登録（ローカル Antigravity PR レビューは API キー不要で全 PR 稼働中）<br>2. Issue #13 マージ後、GitHub リポジトリ Settings > Pages で Source を **GitHub Actions** に設定すると公開 URL が有効化される |
+| **最終更新日時** | 2026-12-25 13:15 JST |
+| **現在フェーズ** | Phase 4: テスト・仮デプロイ・3PF検証（Issue #13 完了 → 次は Issue #14） |
+| **累計実績時間 / 上限** | **9.25h / 32.0h**（残り 22.75h） |
+| **完了済み作業** | Phase 0〜3 完了（PR #16〜#28）、Issue #12（PR #29）、Issue #13（PR #30：GitHub Pages Web 自動デプロイ＆Android prod/dev Debug APK Artifact ワークフロー） |
+| **次のアクション（最優先）** | `feature/#14-cross-platform-qa` ブランチを作成し、Issue #14（Web Chrome・iOS Simulator 横断実機/ブラウザ検証＆不具合修正）を実施する |
+| **手動対応待ち・環境注意点** | 1. AI PR レビュー（CI）を有効化する場合、GitHub Secrets に `GEMINI_API_KEY` を登録（ローカル Antigravity PR レビューは API キー不要で全 PR 稼働中）<br>2. GitHub リポジトリ Settings > Pages で Source を **GitHub Actions** に設定すると `https://yamatotakeru.github.io/kmp-engineer-codecheck/` が自動公開される |
 
 ---
 
@@ -35,10 +35,10 @@
 | Phase 3 | #10 | リポジトリ詳細画面（オーナーアイコン・言語・各数値） | 2.0h | 0.75h | 完了 | [#10](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/10) | [#27](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/27) |
 | Phase 3 | #11 | 画面回転・Adaptive 2ペイン・マイクロインタラクション | 2.5h | 0.75h | 完了 | [#11](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/11) | [#28](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/28) |
 | Phase 4 | #12 | ViewModel Unit テスト＆ Compose UI テスト | 2.5h | 0.75h | 完了 | [#12](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/12) | [#29](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/29) |
-| Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.0h | 未着手 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | - |
+| Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.5h | 完了 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | [#30](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/30) |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.0h | 未着手 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | - |
 | Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **8.75h** | **進行中** | **#1〜#12完了 / #13〜#15残** | - |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **9.25h** | **進行中** | **#1〜#13完了 / #14〜#15残** | - |
 
 ---
 
@@ -217,6 +217,19 @@
   - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #29 レビュー実施。
 - **次回アクション**:
   - Issue #13（`feature/#13-staging-deploy`）：GitHub Pages への Web（`wasmJs`）仮デプロイおよび Android Debug APK Artifact 配布の GitHub Actions ワークフローを構築する。
+
+### Session 14（2026-12-25 / 実績: 0.5h）
+- **対象 Issue**: [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13)
+- **実施内容**:
+  - `.github/workflows/deploy.yml` を作成し、`main` への push および `workflow_dispatch` で以下を自動実行する仮デプロイ環境を構築：
+    1. `build-web` → `deploy-pages`: `:composeApp:wasmJsBrowserDistribution` をビルドし、`.nojekyll` を配置のうえ `actions/upload-pages-artifact@v3` + `actions/deploy-pages@v4` で GitHub Pages へ自動公開。
+    2. `build-android-apk`: `:androidApp:assembleProdDebug` および `:androidApp:assembleDevDebug -Pbuildkonfig.flavor=dev` をビルドし、`android-debug-apks`（30日保持）として GitHub Actions Artifact へ公開。
+  - ジョブ単位の最小権限（`deploy-pages` のみに `pages: write`, `id-token: write` を付与）および `timeout-minutes`・`concurrency` 保護を設定。
+- **検証結果**:
+  - ローカルの `wasmJsBrowserDistribution` 出力構成（相対パス参照の `index.html` / `composeApp.js` / `composeResources`）および Android `prodDebug` / `devDebug` APK 出力パスを検証済み。
+  - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #30 レビュー実施。
+- **次回アクション**:
+  - Issue #14（`feature/#14-cross-platform-qa`）：Web（Chrome）および iOS Simulator の横断動作確認を実施し、発見した課題を修正する。
 
 ---
 
