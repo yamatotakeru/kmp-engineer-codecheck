@@ -35,7 +35,7 @@
 - **HTTP / Serialization**: Ktor Client + `kotlinx.serialization`
 - **Image Loading**: Coil 3 (Compose Multiplatform + Ktor Fetcher)
 - **DI**: Koin (`koin-compose-viewmodel` 含む)
-- **Navigation / Lifecycle**: `org.jetbrains.androidx.navigation:navigation-compose` + `lifecycle-viewmodel-compose` + `WindowSizeClass` による Adaptive List-Detail
+- **Navigation / Lifecycle**: `lifecycle-viewmodel-compose` + `BoxWithConstraints` / `AnimatedContent` / `PlatformBackHandler` による Adaptive List-Detail（`840.dp` 境界）
 - **Build Variants / Config**: Android Flavors (`dev`/`prod`) + `BuildKonfig`
 - **Code Quality**: `ktlint` + `detekt`
 - **Testing**: `kotlin.test`, `kotlinx-coroutines-test`, Ktor `MockEngine`, 手動 Fake, `Turbine`, Compose Multiplatform UI Test (`runComposeUiTest`)

@@ -9,12 +9,12 @@
 
 | 項目 | 現状 |
 |---|---|
-| **最終更新日時** | 2026-12-25 13:50 JST |
-| **現在フェーズ** | Phase 4 完了（Issue #12〜#14 完了） → 次は Phase 5: 最終ドキュメント仕上げ（Issue #15） |
-| **累計実績時間 / 上限** | **10.0h / 32.0h**（残り 22.0h） |
-| **完了済み作業** | Phase 0〜4 完了（PR #16〜#31）：全機能実装・Unit/UI テスト・GitHub Pages 公開（`https://yamatotakeru.github.io/kmp-engineer-codecheck/`）・Android/iOS/Web 横断 QA 完了 |
-| **次のアクション（最優先）** | `feature/#15-final-docs` ブランチを作成し、Issue #15（`README.md` 充実・KDoc 総点検・AI 活用アピール整理・最終引き継ぎ更新）を完了する |
-| **手動対応待ち・環境注意点** | 1. AI PR レビュー（CI）を有効化する場合、GitHub Secrets に `GEMINI_API_KEY` を登録（ローカル Antigravity PR レビューは API キー不要で全 PR 稼働中）<br>2. GitHub Pages 公開 URL（`https://yamatotakeru.github.io/kmp-engineer-codecheck/`）は有効化＆デプロイ済み（HTTP 200 確認済） |
+| **最終更新日時** | 2026-12-25 14:15 JST |
+| **現在フェーズ** | **全フェーズ完了（Phase 0〜5 / Issue #1〜#15 全完了）** |
+| **累計実績時間 / 上限** | **10.5h / 32.0h**（残りバッファ 21.5h） |
+| **完了済み作業** | 全 15 Issue 完了（PR #16〜#32）：マルチモジュール・Lint/CI・API/DI/テスト基盤・Material3 テーマ＆多言語・検索/詳細/Adaptive List-Detail・Unit/UI テスト・GitHub Pages 公開・3PF QA・README/KDoc/ADR 総仕上げ |
+| **次のアクション（最優先）** | 提出準備完了（必要に応じて GitHub Secrets へ `GEMINI_API_KEY` を設定すれば CI 上の自動 AI PR レビューも稼働可能） |
+| **手動対応待ち・環境注意点** | 1. ライブ Web デモ：`https://yamatotakeru.github.io/kmp-engineer-codecheck/`（GitHub Pages 公開済み）<br>2. Android Debug APK：`Deploy Staging` ワークフローの Artifact (`android-debug-apk-prod` / `android-debug-apk-dev`) から取得可能 |
 
 ---
 
@@ -37,8 +37,8 @@
 | Phase 4 | #12 | ViewModel Unit テスト＆ Compose UI テスト | 2.5h | 0.75h | 完了 | [#12](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/12) | [#29](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/29) |
 | Phase 4 | #13 | 仮デプロイ環境（GitHub Pages / Debug APK Artifact） | 1.5h | 0.5h | 完了 | [#13](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/13) | [#30](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/30) |
 | Phase 4 | #14 | 3プラットフォーム（Android / iOS / Web）横断実機検証＆修正 | 1.5h | 0.75h | 完了 | [#14](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/14) | [#31](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/31) |
-| Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.0h | 未着手 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | - |
-| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **10.0h** | **進行中** | **#1〜#14完了 / #15残** | - |
+| Phase 5 | #15 | README 充実・KDoc総点検・AI活用アピール整理 | 2.5h | 0.5h | 完了 | [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15) | [#32](https://github.com/yamatotakeru/kmp-engineer-codecheck/pull/32) |
+| **合計** | **全15件** | **実作業計画 28.0h ＋ バッファ 4.0h ＝ 32.0h** | **28.0h** | **10.5h** | **完了** | **#1〜#15 全完了** | - |
 
 ---
 
@@ -223,7 +223,7 @@
 - **実施内容**:
   - `.github/workflows/deploy.yml` を作成し、`main` への push および `workflow_dispatch` で以下を自動実行する仮デプロイ環境を構築：
     1. `build-web` → `deploy-pages`: `:composeApp:wasmJsBrowserDistribution` をビルドし、`.nojekyll` を配置のうえ `actions/upload-pages-artifact@v3` + `actions/deploy-pages@v4` で GitHub Pages へ自動公開。
-    2. `build-android-apk`: `:androidApp:assembleProdDebug` および `:androidApp:assembleDevDebug -Pbuildkonfig.flavor=dev` をビルドし、`android-debug-apks`（30日保持）として GitHub Actions Artifact へ公開。
+    2. `build-android-apk`: `:androidApp:assembleProdDebug` および `:androidApp:assembleDevDebug -Pbuildkonfig.flavor=dev` をビルドし、`android-debug-apk-prod` / `android-debug-apk-dev`（各30日保持・レビュー反映で flavor 別分離）として GitHub Actions Artifact へ公開。
   - ジョブ単位の最小権限（`deploy-pages` のみに `pages: write`, `id-token: write` を付与）および `timeout-minutes`・`concurrency` 保護を設定。
 - **検証結果**:
   - ローカルの `wasmJsBrowserDistribution` 出力構成（相対パス参照の `index.html` / `composeApp.js` / `composeResources`）および Android `prodDebug` / `devDebug` APK 出力パスを検証済み。
@@ -244,6 +244,18 @@
   - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #31 レビュー実施。
 - **次回アクション**:
   - Issue #15（`feature/#15-final-docs`）：`README.md` の充実（概要・デモ URL・最新安定版バージョン表・Mermaid アーキテクチャ図・ビルド/テスト手順・全30評価項目チェックリスト・AI 活用＆Antigravity PR レビュー実績）、KDoc 総点検、および最終引き継ぎ更新を完了する。
+
+### Session 16（2026-12-25 / 実績: 0.5h）
+- **対象 Issue**: [#15](https://github.com/yamatotakeru/kmp-engineer-codecheck/issues/15)
+- **実施内容**:
+  - `README.md` を第三者評価向けに全面刷新（ライブ Web デモ URL・Android APK Artifact 導線、機能＆UX 概要、Mermaid モジュール依存図＆シーケンス図、最新安定版バージョン表、ビルド/実行/テストコマンド、全30評価項目チェックリスト、AI 活用・Antigravity ローカル PR レビューでの実バグ検出実績）。
+  - 全モジュールの Kotlin ソースファイルの KDoc 整備状況を点検し、`docs/adr/0001-tech-stack-selection.md` へ Issue #11 における軽量 Adaptive List-Detail（`navigation-compose` 除去）の設計更新を反映。
+  - `docs/work-log.md` を全 15 Issue 完了（累計実績 **10.5h / 32.0h**）へ最終更新。
+- **検証結果**:
+  - 全リンク・Mermaid 構文・バージョン整合性（`gradle/libs.versions.toml` と完全一致）を確認。
+  - 独立 Reviewer サブエージェント（`.agents/skills/pr-review/SKILL.md`）による PR #32 最終レビュー実施。
+- **次回アクション**:
+  - 全 15 Issue 完了・提出準備完了。
 
 ---
 
